@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Century 21 Potchefstroom | Property for sale and to rent in Potchefstroom (concept)</title>
+<meta name="description" content="Homes for sale and to rent in Potchefstroom, De Leer student living, show days and valuations from Century 21 Potchefstroom. Concept by arise productions.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1C1C1D">
+<meta property="og:title" content="Century 21 South Africa — new developments, plot by plot">
+<meta property="og:description" content="17 of 48 homes left at Mooirivier Mews, Potchefstroom. Concept with sample data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23252526'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Arial' font-size='13' font-weight='700' fill='%23BEAF87'%3E21%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="inner.css">
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body class="home">
+
+<!-- Intro: the wordmark sets itself, then the curtain lifts -->
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro-mark"><span class="intro-word">CENTURY 21</span><span class="intro-rule"></span><span class="intro-sub">Potchefstroom</span></div>
+</div>
+
+<div id="chrome-top"></div>
+
+<main>
+  <!-- ===== The story: one 3D scene, four chapters, driven by scroll ===== -->
+  <section class="story" id="story" aria-label="De Leer, from one unit to the map of Potchefstroom">
+    <div class="stage" id="stage">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <div class="stage-fallback" aria-hidden="true"></div>
+      <div class="labels" id="labels"></div>
+      <div class="grain" aria-hidden="true"></div>
+
+      <!-- Chapter 1: hero -->
+      <div class="chapter ch-hero" data-ch="hero">
+        <p class="kicker mono">De Leer · Potchefstroom · student living</p>
+        <h1 class="display" id="hero-title"><span class="line">Your own place,</span> <span class="line">650 m</span> <span class="line gold">from campus.</span></h1>
+        <p class="hero-sub">190 one-bedroom units around one courtyard. Scroll to watch one come together.</p>
+        <div class="scroll-cue" aria-hidden="true"><span>Scroll</span><i></i></div>
+      </div>
+
+      <!-- Chapter 2: the house assembles -->
+      <div class="chapter ch-build" data-ch="build">
+        <p class="kicker mono">One unit · ±30.5 m²</p>
+        <h2 class="display-2">Everything in 30.5 m².</h2>
+        <ol class="build-steps" id="build-steps">
+          <li data-step="0"><span class="mono">01</span><b>Open-plan kitchen and living</b><span>Natural light</span></li>
+          <li data-step="1"><span class="mono">02</span><b>Your own bedroom and en-suite</b><span>Not shared</span></li>
+          <li data-step="2"><span class="mono">03</span><b>A study corner and storage</b><span>Built in</span></li>
+          <li data-step="3"><span class="mono">04</span><b>Granite and aluminium finishes</b><span>Partly furnished</span></li>
+        </ol>
+      </div>
+
+      <!-- Chapter 3: drone rise over the development -->
+      <div class="chapter ch-rise" data-ch="rise">
+        <p class="kicker mono">24/7 access control · 100+ cameras</p>
+        <h2 class="display-2"><span class="count" id="rise-count">0</span> units around one courtyard.</h2>
+        <p class="ch-lead">Facial recognition at the gate, electric fencing, backup power and an extra water supply. A garden in the middle.</p>
+      </div>
+
+      <!-- Chapter 4: the map -->
+      <div class="chapter ch-map" data-ch="map">
+        <p class="kicker mono">Century 21 Potchefstroom · the whole town</p>
+        <h2 class="display-2">Potch, <span class="gold">home by home.</span></h2>
+        <p class="ch-lead">Each pin is a suburb with homes for sale. Tap one to see them. De Leer is 650 m from NWU and 80 m from Mooirivier Junction.</p>
+      </div>
+
+      <div class="progress" aria-hidden="true"><i id="progress-bar"></i></div>
+    </div>
+  </section>
+
+  <!-- ===== De Leer: the real thing (renders linked live from deleer.co.za) ===== -->
+  <section class="hero picker deleer" id="de-leer" aria-labelledby="dl-title">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Student housing · Potchefstroom</p>
+        <h2 id="dl-title" class="pick-h">Come and see De Leer.</h2>
+        <p class="dl-lead">190 one-bedroom units of about 30.5 m², partly furnished, around a green courtyard. Full furniture packages on request.</p>
+        <dl class="facts">
+          <div><dt>Units</dt><dd>190</dd></div>
+          <div><dt>Each about</dt><dd>30.5 m²</dd></div>
+          <div><dt>To NWU</dt><dd>650 m</dd></div>
+        </dl>
+        <ul class="dl-list">
+          <li>24/7 access control and security staff on site</li>
+          <li>Facial recognition and more than 100 cameras</li>
+          <li>Electric fencing with armed response</li>
+          <li>Backup generator and an extra water supply</li>
+        </ul>
+        <div class="actions">
+          <a class="btn btn-primary magnetic" href="https://deleer.co.za/bespreek/" target="_blank" rel="noopener">Book a viewing</a>
+          <a class="btn btn-quiet" href="https://deleer.co.za/doen-aansoek/" target="_blank" rel="noopener">Apply</a>
+        </div>
+      </div>
+      <div class="plan-col">
+        <div class="dl-gallery">
+          <figure class="g-main"><img src="https://deleer.co.za/wp-content/uploads/2026/04/Exterior-17-scaled.jpg" alt="The De Leer courtyard: lawn, trees and benches between the blocks" loading="lazy" decoding="async"></figure>
+          <figure><img src="https://deleer.co.za/wp-content/uploads/2026/04/Exterior-03-scaled.jpg" alt="A De Leer block from the parking: brick base, white plaster and a dark gable roof" loading="lazy" decoding="async"></figure>
+          <figure><img src="https://deleer.co.za/wp-content/uploads/2026/04/TSH-Interior-Option-1-1-scaled.jpg" alt="Inside a unit: kitchenette and living area" loading="lazy" decoding="async"></figure>
+          <figure><img src="https://deleer.co.za/wp-content/uploads/2026/04/Exterior-01-scaled.jpg" alt="The walkways and balconies on the courtyard side" loading="lazy" decoding="async"></figure>
+          <figure><img src="https://deleer.co.za/wp-content/uploads/2026/04/TSH-Interior-Option-2-1-scaled.jpg" alt="Inside a unit: the bedroom and study corner" loading="lazy" decoding="async"></figure>
+        </div>
+        <p class="hint" style="margin:0">Renders from deleer.co.za, shown live. The 3D above is drawn from these renders; the block layout is illustrative.</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===== Find a home: the office's search ===== -->
+  <section class="section night" id="find" aria-labelledby="find-title">
+    <div class="grain" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="section-head"><h2 id="find-title" style="color:var(--on-dark)">Find your home in Potch.</h2><p class="lead" id="find-note" style="color:var(--on-dark-2)"></p></div>
+      <div id="home-finder"></div>
+    </div>
+  </section>
+
+  <!-- ===== Latest listings ===== -->
+  <section class="section" aria-labelledby="latest-title">
+    <div class="wrap">
+      <div class="section-head reveal"><h2 id="latest-title">Latest homes for sale.</h2><a class="btn btn-quiet" href="property.html?kind=sale">See all for sale</a></div>
+      <div class="grid-homes reveal" id="latest"></div>
+    </div>
+  </section>
+
+  <!-- ===== On show this Sunday ===== -->
+  <section class="section" style="padding-top:0" aria-labelledby="show-title">
+    <div class="wrap">
+      <div class="section-head reveal"><h2 id="show-title">On show this Sunday.</h2><a class="btn btn-quiet" href="on-show.html">Plan your Sunday</a></div>
+      <div class="grid-homes reveal" id="show-strip"></div>
+    </div>
+  </section>
+  <!-- ===== Kinetic band: the key-tag words ===== -->
+  <section class="kinetic" aria-hidden="true">
+    <div class="kinetic-row" data-dir="-1"><span>For sale</span><i class="k-tag"></i><span class="outline">To rent</span><i class="k-tag"></i><span>On show</span><i class="k-tag"></i><span class="outline">Sold</span><i class="k-tag"></i><span>Keys</span><i class="k-tag"></i><span class="outline">For sale</span></div>
+    <div class="kinetic-row" data-dir="1"><span class="outline">Die Bult</span><i class="k-tag"></i><span>Grimbeeck Park</span><i class="k-tag"></i><span class="outline">Baillie Park</span><i class="k-tag"></i><span>Van der Hoff Park</span><i class="k-tag"></i><span class="outline">Miederpark</span></div>
+  </section>
+
+  <section class="section" id="sell" aria-label="Selling and email alerts">
+    <div class="wrap split">
+      <div class="panel reveal">
+        <h3>Selling in Potchefstroom?</h3>
+        <p>Tell us the suburb. An agent calls you with recent sales on your street and a price range, before you sign anything.</p>
+        <a class="btn btn-primary" href="office.html#value">Ask for a valuation</a>
+      </div>
+      <div class="panel reveal">
+        <h3>Get new listings first.</h3>
+        <p>Email alerts for the suburbs and prices you're watching, the day a home comes on the market.</p>
+        <a class="btn btn-quiet" href="office.html#alerts">Set up email alerts</a>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="chrome-bottom"></div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="../assets/vendor/gsap.min.js"></script>
+<script src="../assets/vendor/ScrollTrigger.min.js"></script>
+<script src="../assets/vendor/SplitText.min.js"></script>
+<script src="../assets/vendor/lenis.min.js"></script>
+<script src="../assets/vendor/three.min.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/listings.js"></script>
+<script src="../assets/live.js"></script>
+<script src="../assets/potch-map.js"></script>
+<script src="office.js"></script>
+<script src="deleer-scene.js"></script>
+<script src="story.js"></script>
+<script src="home-office.js"></script>
+<script>Office.mountChrome("home"); Story.init(); HomeOffice.init();</script>
+</body>
+</html>

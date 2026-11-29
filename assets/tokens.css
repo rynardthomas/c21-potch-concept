@@ -1,0 +1,168 @@
+/* Century 21 SA concept — shared tokens (website + agent app)
+   Concept by arise productions. Brand colours from century21.co.za.
+   Oakes is C21's licensed brand face; Hanken Grotesk stands in until we have their files. */
+
+@import url("https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap");
+
+:root {
+  /* Neutrals: light concrete, like a site office floor */
+  --bg: #F4F3EF;
+  --surface: #FFFFFF;
+  --sunk: #ECEAE4;
+  --line: #E3E1DB;
+  --line-strong: #CFCCC4;
+
+  /* Text roles */
+  --ink: #252526;       /* C21 charcoal */
+  --ink-2: #5C5B57;     /* 6.1:1 on bg */
+  --ink-3: #6E6C66;     /* 5.2:1 on white */
+
+  /* C21 gold */
+  --gold: #BEAF87;      /* fills, and text on charcoal only */
+  --gold-ink: #7A6842;  /* gold as text on light (5.4:1) */
+  --gold-wash: #EFEADD;
+  --gold-mid: #D9CCA8;
+
+  --dark: #252526;
+  --dark-2: #2F2F31;
+  --on-dark: #F4F3EF;
+  --on-dark-2: #A9A79F;
+
+  /* Status, moved toward the palette */
+  --ok: #3F6B4E;
+  --ok-wash: #E4ECE4;
+  --warn: #8A6A1F;
+  --warn-wash: #F3EAD3;
+  --err: #A33F35;
+  --err-wash: #F5E3E0;
+
+  /* Type */
+  --font: "Hanken Grotesk", "Oakes", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+
+  /* 4px grid */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
+  --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
+
+  /* Shape: a brass tag is a small rounded rectangle, so controls are 6px rectangles, not pills */
+  --r-tag: 4px;
+  --r-ctl: 6px;
+  --r-card: 10px;
+
+  /* Motion tokens */
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-move: cubic-bezier(0.77, 0, 0.175, 1);
+  --t-press: 120ms;
+  --t-pop: 200ms;
+  --t-panel: 240ms;
+  --t-move: 280ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+img, svg { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--mono); font-size: 0.875em; letter-spacing: 0; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+:focus-visible { outline: 2px solid var(--gold-ink); outline-offset: 2px; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  min-height: 44px; padding: 0 var(--s5);
+  border-radius: var(--r-ctl); border: 1px solid transparent;
+  font-weight: 600; font-size: 15px; text-decoration: none; cursor: pointer;
+  transition: transform var(--t-press) var(--ease-out), background-color 150ms ease, border-color 150ms ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--ink); color: var(--on-dark); }
+.btn-gold { background: var(--gold); color: var(--ink); }
+.btn-quiet { background: transparent; border-color: var(--line-strong); color: var(--ink); }
+.btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover { background: #3A3A3C; }
+  .btn-gold:hover { background: #C9BC98; }
+  .btn-quiet:hover { border-color: var(--ink-3); }
+}
+
+/* ---------- The signature: brass key-tag ---------- */
+.tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 24px; padding: 0 8px 0 6px;
+  border-radius: var(--r-tag);
+  font-size: 12.5px; font-weight: 600; line-height: 1; white-space: nowrap;
+  background: var(--gold-wash); color: var(--gold-ink);
+}
+.tag::before { /* the punched hole */
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--bg); box-shadow: inset 0 0 0 1.5px currentColor;
+  flex: none;
+}
+.tag.available { background: var(--surface); color: var(--gold-ink); box-shadow: inset 0 0 0 1px var(--gold); }
+.tag.reserved { background: var(--gold-mid); color: var(--ink); }
+.tag.sold { background: var(--ink); color: var(--on-dark); }
+.tag.sold::before { background: var(--ink); }
+.tag.ok { background: var(--ok-wash); color: var(--ok); }
+.tag.warn { background: var(--warn-wash); color: var(--warn); }
+.tag.err { background: var(--err-wash); color: var(--err); }
+.tag.dark { background: var(--dark-2); color: var(--gold); }
+.tag.dark::before { background: var(--dark); }
+
+/* ---------- Odometer number ---------- */
+.odo { display: inline-flex; overflow: hidden; vertical-align: bottom; font-variant-numeric: tabular-nums; }
+.odo span { display: inline-block; }
+.odo .up { animation: odo-up var(--t-move) var(--ease-out); }
+.odo .down { animation: odo-down var(--t-move) var(--ease-out); }
+@keyframes odo-up { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes odo-down { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- Site plan (shared) ---------- */
+.plan svg { width: 100%; height: auto; }
+.plan .plot { cursor: pointer; transition: fill 120ms ease, opacity 200ms ease; }
+.plan .plot:focus { outline: none; }
+.plan .plot:focus-visible .plot-shape { stroke: var(--ink); stroke-width: 2.5; }
+.plan .plot.dim { opacity: 0.3; }
+.plan .plot.is-sold, .plan .plot.is-reserved { cursor: default; }
+.plan .plot-label { font-family: var(--mono); font-size: 11px; fill: var(--ink-2); pointer-events: none; }
+.plan .plot.is-sold .plot-label { fill: var(--ink-3); }
+.plan .plot.selected .plot-label { fill: var(--ink); font-weight: 500; }
+.plan .map-label { font-family: var(--mono); font-size: 11px; fill: var(--ink-3); letter-spacing: 0.02em; }
+@media (hover: hover) and (pointer: fine) {
+  .plan .plot.is-available:hover .plot-shape { fill: var(--gold-wash); }
+}
+
+.legend { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s4); font-size: 13px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: var(--s2); }
+.legend i { width: 14px; height: 14px; border-radius: 2px; display: inline-block; }
+.legend .l-av { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--gold-ink); }
+.legend .l-re { background: var(--gold-mid); }
+.legend .l-so { background: repeating-linear-gradient(135deg, var(--line-strong) 0 2px, var(--sunk) 2px 5px); }
+
+/* Toast */
+.toast {
+  position: fixed; left: 50%; bottom: var(--s5); z-index: 50;
+  display: flex; align-items: center; gap: var(--s4);
+  padding: var(--s3) var(--s3) var(--s3) var(--s4);
+  background: var(--ink); color: var(--on-dark); border-radius: var(--r-ctl);
+  font-size: 14px;
+  transform: translate(-50%, 0); opacity: 1;
+  transition: transform var(--t-pop) var(--ease-out), opacity var(--t-pop) var(--ease-out);
+}
+.toast[hidden] { display: flex; opacity: 0; transform: translate(-50%, 12px); pointer-events: none; }
+.toast button { background: none; border: 0; color: var(--gold); font-weight: 600; cursor: pointer; min-height: 32px; padding: 0 var(--s2); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

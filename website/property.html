@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Property for sale and to rent in Potchefstroom | Century 21 Potchefstroom (concept)</title>
+<meta name="description" content="Homes for sale and to rent in Potchefstroom from Century 21 Potchefstroom.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1C1C1D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23252526'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Arial' font-size='13' font-weight='700' fill='%23BEAF87'%3E21%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="inner.css">
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body class="inner">
+<div id="chrome-top"></div>
+
+<main>
+  <section class="night results-hero" aria-labelledby="res-title">
+    <div class="grain" aria-hidden="true"></div>
+    <div class="wrap">
+      <p class="kicker mono" id="res-kicker">Century 21 Potchefstroom</p>
+      <h1 class="title-xl" id="res-title">Homes <span class="gold">for sale.</span></h1>
+      <p class="count-note" id="res-note"></p>
+      <div id="finder"></div>
+    </div>
+  </section>
+  <section class="wrap" aria-label="Results">
+    <div class="results-bar">
+      <p class="muted" id="res-count" aria-live="polite" style="margin:0"></p>
+      <label class="vh" for="sort">Sort by</label>
+      <select class="field" id="sort">
+        <option value="">Default</option><option value="price-asc">Price, low to high</option><option value="price-desc">Price, high to low</option><option value="recent">Most recent</option><option value="size">Size</option>
+      </select>
+    </div>
+    <div class="grid-homes" id="results"></div>
+    <nav class="pager" id="pager" aria-label="Pages"></nav>
+    <div class="alert-box reveal" id="alerts">
+      <div><h2>Get new listings by email.</h2><p id="alert-desc">We'll email you when a home that matches this search comes on the market.</p></div>
+      <form id="alert-form" novalidate>
+        <label class="vh" for="alert-email">Email address</label>
+        <input class="field" id="alert-email" name="email" type="email" autocomplete="email" placeholder="you@example.co.za">
+        <button class="btn btn-primary" type="submit">Email me</button>
+        <p class="err-msg" id="alert-err" role="alert" style="margin:0;flex-basis:100%"></p>
+      </form>
+    </div>
+  </section>
+</main>
+<div id="chrome-bottom"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="../assets/vendor/lenis.min.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/listings.js"></script>
+<script src="../assets/live.js"></script>
+<script src="office.js"></script>
+<script src="inner.js"></script>
+<script src="results.js"></script>
+<script>Office.mountChrome(new URLSearchParams(location.search).get("kind") === "rent" ? "rent" : "sale"); Inner.init(); Results.init();</script>
+</body>
+</html>

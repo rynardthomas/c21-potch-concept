@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listing | Century 21 Potchefstroom (concept)</title>
+<meta name="description" content="A home for sale or to rent in Potchefstroom with Century 21 Potchefstroom.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1C1C1D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23252526'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Arial' font-size='13' font-weight='700' fill='%23BEAF87'%3E21%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="inner.css">
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body class="inner">
+<div id="chrome-top"></div>
+
+<main id="listing">
+  <section class="night lp-hero" aria-labelledby="lp-title">
+    <div class="grain" aria-hidden="true"></div>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb" id="lp-crumbs" style="margin-bottom:var(--s4)"></nav>
+      <div class="lp-head">
+        <div>
+          <div class="tags" id="lp-tags"></div>
+          <h1 class="title-l" id="lp-title">Listing</h1>
+          <p class="sub" id="lp-sub"></p>
+        </div>
+        <div class="walk-price"><b id="lp-price"></b><span id="lp-rooms"></span></div>
+      </div>
+      <div class="lp-grid">
+        <div>
+          <div class="gal" id="gal"></div>
+          <div class="thumbs-row" id="thumbs"></div>
+        </div>
+        <aside class="overview" id="overview"></aside>
+      </div>
+    </div>
+  </section>
+  <section class="wrap lp-body">
+    <div class="reveal">
+      <h2 class="h" id="lp-heading">About this home</h2>
+      <div class="prose" id="lp-desc"></div>
+      <ul class="chips" id="lp-features"></ul>
+      <div id="lp-bond"></div>
+      <p class="src-note" id="lp-src"></p>
+    </div>
+    <aside class="cta-card enquire reveal" id="enquire"></aside>
+  </section>
+</main>
+<div id="chrome-bottom"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="../assets/vendor/lenis.min.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/listings.js"></script>
+<script src="../assets/live.js"></script>
+<script src="office.js"></script>
+<script src="inner.js"></script>
+<script src="listing.js"></script>
+<script>Office.mountChrome("sale"); Inner.init(); ListingPage.init();</script>
+</body>
+</html>

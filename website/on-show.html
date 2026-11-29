@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On show this Sunday in Potchefstroom | Century 21 Potchefstroom (concept)</title>
+<meta name="description" content="Every Century 21 Potchefstroom home on show this Sunday, as one afternoon timetable.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1C1C1D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23252526'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Arial' font-size='13' font-weight='700' fill='%23BEAF87'%3E21%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="inner.css">
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body class="inner">
+<div id="chrome-top"></div>
+
+<main>
+  <section class="night buy-hero" aria-labelledby="buy-title">
+    <div class="grain" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="top">
+        <div>
+          <p class="kicker mono" id="buy-kicker">Show day · Potchefstroom</p>
+          <h1 class="title-xl" id="buy-title"><span id="show-count">0</span> homes open their doors <span class="gold" id="buy-when">this Sunday.</span></h1>
+        </div>
+      </div>
+      <div class="day" aria-label="The afternoon at a glance">
+        <div class="day-hours" aria-hidden="true"><span>13:00</span><span>14:00</span><span>15:00</span><span>16:00</span><span>17:00</span></div>
+        <div class="day-rows" id="day-rows"></div>
+      </div>
+      <p class="lead-d" style="margin-top:var(--s5)" id="buy-lead">Tap a home to add it to your Sunday. We'll put them in order and tell you if two times clash.</p>
+    </div>
+  </section>
+  <section aria-label="Timetable">
+    <div class="wrap"><div id="timetable" style="padding:var(--s6) 0 160px"></div></div>
+  </section>
+</main>
+<div class="route" id="route" hidden aria-live="polite">
+  <div class="r-title" id="r-title">Your Sunday</div>
+  <ol id="r-list"></ol>
+  <button class="btn btn-gold" id="r-book" type="button">Book viewings</button>
+  <p class="warn-line" id="r-warn"></p>
+</div>
+<div class="sheet-back" id="sheet-back" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden><div id="sheet-body"></div></div>
+<div id="chrome-bottom"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="../assets/vendor/lenis.min.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/listings.js"></script>
+<script src="../assets/live.js"></script>
+<script src="office.js"></script>
+<script src="inner.js"></script>
+<script src="onshow.js"></script>
+<script>Office.mountChrome("show"); Inner.init(); OnShow.init();</script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+/* Century 21 SA concept: the cinematic home page.
+   Builds on tokens.css and site.css. One 3D scene (scene.js) sits in a sticky stage;
+   story.js moves it with the scroll and fades the chapter text in and out. */
+
+:root {
+  --night: #1C1C1D;          /* the stage: a touch deeper than C21 charcoal */
+  --night-2: #232324;
+  --gold-hi: #E2D3A6;        /* highlight on brass */
+  --edge: max(var(--s6), calc((100vw - 1280px) / 2 + var(--s6)));
+}
+@media (max-width: 720px) { :root { --edge: var(--s4); } }
+
+body.home { background: var(--bg); }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+/* ---------- Intro ---------- */
+.intro {
+  position: fixed; inset: 0; z-index: 100; background: var(--night);
+  display: grid; place-items: center; pointer-events: none;
+}
+.intro-mark { display: grid; justify-items: center; gap: var(--s3); color: var(--on-dark); }
+.intro-word { font-size: clamp(28px, 4vw, 44px); font-weight: 600; letter-spacing: 0.18em; }
+.intro-rule { width: 160px; height: 1px; background: var(--gold); transform-origin: left; }
+.intro-sub { font-family: var(--mono); font-size: 12px; color: var(--on-dark-2); letter-spacing: 0.08em; text-transform: uppercase; }
+html:not(.js) .intro, .intro.done { display: none; }
+
+/* ---------- Header over the dark stage ---------- */
+.site-header { transition: background-color 300ms ease, border-color 300ms ease, color 300ms ease; }
+.site-header.on-dark {
+  background: rgba(28, 28, 29, 0.72); border-bottom-color: rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.site-header.on-dark .logo .word { color: var(--on-dark); }
+.site-header.on-dark .logo .sub { color: var(--gold); }
+.site-header.on-dark .nav a { color: var(--on-dark-2); }
+.site-header.on-dark .nav a[aria-current="page"] { color: var(--on-dark); }
+.site-header.on-dark .btn-quiet { color: var(--on-dark); border-color: rgba(244, 243, 239, 0.24); }
+@media (hover: hover) and (pointer: fine) {
+  .site-header.on-dark .nav a:hover { color: var(--on-dark); }
+  .site-header.on-dark .btn-quiet:hover { border-color: rgba(244, 243, 239, 0.5); }
+}
+
+.live-pill {
+  display: inline-flex; align-items: center; gap: var(--s2); align-self: center;
+  font-size: 12.5px; font-weight: 500; color: var(--ink-2); white-space: nowrap;
+}
+.live-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 0 rgba(190, 175, 135, 0.6); animation: live 2.4s infinite; }
+.on-dark .live-pill { color: var(--on-dark-2); }
+.live-pill.flash { color: var(--gold); }
+@keyframes live { 0% { box-shadow: 0 0 0 0 rgba(190, 175, 135, 0.6); } 70%, 100% { box-shadow: 0 0 0 8px rgba(190, 175, 135, 0); } }
+@media (max-width: 1180px) { .live-pill { display: none; } }
+
+/* ---------- The story ---------- */
+.story { position: relative; height: 900vh; background: var(--night); }
+.stage {
+  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+  background: radial-gradient(120% 90% at 70% 40%, #2A2A2C 0%, var(--night) 60%);
+  color: var(--on-dark);
+}
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* A soft shade on the text side keeps the copy readable over bright homes */
+.stage::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: linear-gradient(90deg, rgba(28, 28, 29, 0.72) 0%, rgba(28, 28, 29, 0.35) 34%, transparent 58%); }
+.chapter, .labels, .progress { z-index: 2; }
+.stage-fallback { position: absolute; inset: 0; display: none; background:
+  radial-gradient(60% 50% at 70% 55%, rgba(190, 175, 135, 0.18), transparent 70%),
+  repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 64px),
+  repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 64px); }
+.no-webgl .stage-fallback { display: block; }
+.grain {
+  position: absolute; inset: -50%; pointer-events: none; opacity: 0.07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.chapter { position: absolute; left: var(--edge); right: var(--edge); pointer-events: none; }
+.chapter a, .chapter button { pointer-events: auto; }
+.ch-hero, .ch-build { top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+.ch-hero { padding-top: 72px; }
+.ch-hero > * { max-width: 1000px; }
+.ch-build > * { max-width: 420px; }
+.ch-rise { bottom: 9vh; max-width: 560px; }
+.ch-map { top: calc(72px + 6vh); max-width: 560px; }
+.js .chapter:not(.ch-hero) { opacity: 0; visibility: hidden; }
+
+.kicker { font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); margin: 0 0 var(--s5); }
+.display {
+  font-size: clamp(52px, 8.4vw, 136px); line-height: 0.92; letter-spacing: -0.05em; font-weight: 500;
+  margin: 0 0 var(--s6); color: var(--on-dark);
+}
+.display .line { display: block; }
+.gold { color: var(--gold); }
+.display-2 {
+  font-size: clamp(38px, 4.6vw, 72px); line-height: 0.98; letter-spacing: -0.04em; font-weight: 500;
+  margin: 0 0 var(--s5); color: var(--on-dark);
+}
+.display-2 .count { color: var(--gold); font-variant-numeric: tabular-nums; }
+.hero-sub, .ch-lead { font-size: 18px; color: var(--on-dark-2); max-width: 40ch; margin: 0; }
+
+.scroll-cue { position: absolute; left: 0; bottom: var(--s7); display: flex; align-items: center; gap: var(--s3); font-family: var(--mono); font-size: 12px; color: var(--on-dark-2); text-transform: uppercase; letter-spacing: 0.08em; }
+.scroll-cue i { width: 1px; height: 44px; background: linear-gradient(var(--gold), transparent); animation: cue 1.8s var(--ease-out) infinite; transform-origin: top; }
+@keyframes cue { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+
+.build-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.build-steps li {
+  display: grid; grid-template-columns: 36px 1fr auto; align-items: baseline; gap: var(--s3);
+  padding: var(--s3) 0; border-top: 1px solid rgba(244, 243, 239, 0.1); color: var(--on-dark-2);
+  transition: color 300ms ease;
+}
+.build-steps li b { font-weight: 500; font-size: 18px; }
+.build-steps li span:last-child { font-family: var(--mono); font-size: 12.5px; }
+.build-steps li.on { color: var(--on-dark); }
+.build-steps li.on .mono { color: var(--gold); }
+.build-steps li .mono { font-size: 12px; }
+
+.legend.on-dark { margin-top: var(--s5); color: var(--on-dark-2); }
+.legend.on-dark .l-av { background: transparent; box-shadow: inset 0 0 0 1.5px var(--gold); }
+.legend.on-dark .l-re { background: var(--gold); }
+.legend.on-dark .l-so { background: #4A4A4D; }
+
+.town {
+  position: absolute; left: 0; top: 0; font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--on-dark-2); white-space: nowrap; opacity: 0; will-change: transform, opacity;
+}
+
+/* Map pins: brass key-tags placed over the 3D map */
+.labels { position: absolute; inset: 0; pointer-events: none; }
+.pin {
+  position: absolute; left: 0; top: 0; pointer-events: auto; text-decoration: none;
+  display: inline-flex; align-items: center; gap: var(--s2); white-space: nowrap;
+  padding: 7px 12px 7px 9px; border-radius: var(--r-tag);
+  background: rgba(37, 37, 38, 0.86); color: var(--on-dark); font-size: 13px;
+  box-shadow: inset 0 0 0 1px rgba(190, 175, 135, 0.45), 0 8px 24px rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  will-change: transform, opacity; opacity: 0;
+  transition: box-shadow 150ms ease, background-color 150ms ease;
+}
+.pin::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--night); box-shadow: inset 0 0 0 1.5px var(--gold); flex: none; }
+.pin b { font-weight: 600; }
+.pin .n { color: var(--gold); font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 12px; }
+.pin.main { background: var(--gold); color: var(--ink); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4); }
+.pin.main .n { color: var(--ink); }
+.pin.main::before { background: var(--gold); box-shadow: inset 0 0 0 1.5px var(--ink); }
+@media (hover: hover) and (pointer: fine) { .pin:hover { background: rgba(47, 47, 49, 0.95); box-shadow: inset 0 0 0 1px var(--gold), 0 8px 24px rgba(0,0,0,0.35); } .pin.main:hover { background: var(--gold-hi); } }
+
+.progress { position: absolute; left: var(--edge); right: var(--edge); bottom: var(--s5); height: 1px; background: rgba(244, 243, 239, 0.12); }
+.progress i { display: block; height: 100%; background: var(--gold); transform-origin: left; transform: scaleX(0); }
+
+/* Phones: text sits low on a scrim so the 3D stays visible above it */
+@media (max-width: 720px) {
+  .ch-hero { justify-content: flex-end; padding-bottom: 12vh; }
+  .ch-build { justify-content: flex-end; padding-bottom: 6vh; }
+  .ch-rise { bottom: 7vh; }
+  .ch-map { top: calc(64px + 3vh); }
+  .chapter { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55); }
+  .stage::before { background: none; }
+  .stage::after { content: ""; position: absolute; inset: auto 0 0 0; height: 55%; z-index: 1; background: linear-gradient(transparent, rgba(28, 28, 29, 0.85)); pointer-events: none; }
+  .chapter { z-index: 2; }
+  .hero-sub, .ch-lead { font-size: 16px; }
+  .build-steps li { padding: var(--s2) 0; }
+  .build-steps li b { font-size: 16px; }
+  .scroll-cue { display: none; }
+  .story { height: 760vh; }
+  .town { display: none; }
+  .pin { font-size: 12px; padding: 6px 10px 6px 8px; }
+}
+
+/* ---------- Pick your plot (the working plan) ---------- */
+.picker { padding-top: var(--s9); }
+.pick-h {
+  font-size: clamp(40px, 4.6vw, 68px); line-height: 1.02; letter-spacing: -0.035em;
+  font-weight: 600; margin: 0 0 var(--s6);
+}
+.pick-h .count { color: var(--gold-ink); }
+
+/* ---------- Kinetic band ---------- */
+.kinetic { padding: var(--s8) 0; overflow: hidden; border-top: 1px solid var(--line); }
+.kinetic-row {
+  display: flex; align-items: center; gap: 0.35em; white-space: nowrap; width: max-content;
+  font-size: clamp(64px, 11vw, 176px); font-weight: 600; letter-spacing: -0.05em; line-height: 1.02;
+  color: var(--ink); will-change: transform;
+}
+.kinetic-row + .kinetic-row { margin-top: 0.06em; }
+.kinetic-row .outline { color: transparent; -webkit-text-stroke: 1.5px var(--gold-ink); }
+.k-tag {
+  display: inline-block; width: 0.42em; height: 0.26em; border-radius: 0.04em; background: var(--gold);
+  position: relative; transform: rotate(-12deg); flex: none;
+}
+.k-tag::before { content: ""; position: absolute; left: 0.05em; top: 50%; width: 0.07em; height: 0.07em; margin-top: -0.035em; border-radius: 50%; background: var(--bg); }
+
+/* ---------- Films with parallax art ---------- */
+.frame-art { position: absolute; inset: -18% 0; will-change: transform; }
+.art-1 { background:
+  linear-gradient(180deg, rgba(28,28,29,0) 40%, rgba(28,28,29,0.85) 100%),
+  repeating-linear-gradient(90deg, rgba(190,175,135,0.16) 0 2px, transparent 2px 46px),
+  linear-gradient(160deg, #6B5E44 0%, #2F2F31 55%, #1C1C1D 100%); }
+.art-2 { background:
+  linear-gradient(180deg, transparent 50%, rgba(28,28,29,0.8)),
+  repeating-linear-gradient(135deg, rgba(244,243,239,0.07) 0 1px, transparent 1px 22px),
+  linear-gradient(200deg, #4A4337, #232324); }
+.art-3 { background:
+  linear-gradient(180deg, transparent 50%, rgba(28,28,29,0.8)),
+  repeating-linear-gradient(0deg, rgba(190,175,135,0.12) 0 1px, transparent 1px 18px),
+  linear-gradient(170deg, #3A3A3C, #1C1C1D); }
+.frame .cam, .frame .cap, .frame .play, .frame .plate { z-index: 1; }
+.frame .plate { color: #A9A79F; }
+
+/* Films: the newest film large, the two before it stacked beside it */
+.films.parallax { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
+.films.parallax .frame:first-child { grid-row: 1 / 3; aspect-ratio: auto; min-height: 420px; }
+@media (max-width: 860px) { .films.parallax { grid-template-columns: 1fr; grid-template-rows: none; } .films.parallax .frame:first-child { grid-row: auto; aspect-ratio: 16 / 9; min-height: 0; } }
+
+/* Magnetic button */
+.magnetic { will-change: transform; }
+
+/* ---------- Reduced motion and no WebGL ---------- */
+.static-story .story { height: auto; }
+.static-story .stage { position: relative; height: auto; min-height: 100vh; padding: 120px 0 var(--s8); display: grid; gap: var(--s8); }
+.static-story #scene { position: absolute; inset: 0 0 auto 0; height: 100vh; opacity: 0.5;
+  -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+.static-story .chapter { position: relative; inset: auto; transform: none; display: block; padding: 0; opacity: 1 !important; visibility: visible !important; margin: 0 var(--edge); }
+.static-story .ch-hero { margin-top: var(--s6); }
+.static-story .scroll-cue, .static-story .progress, .static-story .labels { display: none; }
+
+/* ---------- De Leer: the real renders ---------- */
+.deleer .dl-lead { font-size: 18px; color: var(--ink-2); max-width: 46ch; margin: 0 0 var(--s6); }
+.dl-list { list-style: none; margin: 0 0 var(--s6); padding: 0; display: grid; gap: var(--s2); font-size: 15px; color: var(--ink-2); }
+.dl-list li { display: flex; gap: var(--s3); align-items: baseline; }
+.dl-list li::before { content: ""; width: 6px; height: 6px; border-radius: 1px; background: var(--gold); flex: none; transform: translateY(-2px); }
+.dl-gallery { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: var(--s2); aspect-ratio: 16 / 10; border-radius: var(--r-card); overflow: hidden; }
+.dl-gallery figure { margin: 0; background: var(--sunk); overflow: hidden; }
+.dl-gallery .g-main { grid-row: 1 / 3; }
+.dl-gallery img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (max-width: 720px) {
+  .dl-gallery { grid-template-columns: 1fr 1fr; grid-template-rows: auto; aspect-ratio: auto; }
+  .dl-gallery .g-main { grid-column: 1 / -1; grid-row: auto; aspect-ratio: 16 / 10; }
+  .dl-gallery figure:not(.g-main) { aspect-ratio: 4 / 3; }
+  .dl-gallery figure:nth-child(n+4) { display: none; }
+}
+
+/* Landmark pins on the Potch map: quieter than the suburb pins */
+.pin.place { background: rgba(28, 28, 29, 0.6); box-shadow: inset 0 0 0 1px rgba(244, 243, 239, 0.14); color: var(--on-dark-2); }
+.pin.place::before { box-shadow: inset 0 0 0 1.5px var(--on-dark-2); }
+.pin.place .n { color: var(--on-dark-2); }

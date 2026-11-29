@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New developments and homes for sale in South Africa | Century 21 South Africa (concept)</title>
+<meta name="description" content="See what's left at new developments across South Africa, plot by plot, before you book a site visit. Concept by arise productions.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Century 21 South Africa — new developments, plot by plot">
+<meta property="og:description" content="17 of 48 homes left at Mooirivier Mews, Potchefstroom. Concept with sample data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23252526'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Arial' font-size='13' font-weight='700' fill='%23BEAF87'%3E21%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<div class="concept-bar"><div class="wrap"><span><b>Concept</b> for Century 21 South Africa by arise productions</span><span>Developments, homes and people are sample data</span></div></div>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Century 21 South Africa home"><span class="word">CENTURY 21</span><span class="sub">South Africa</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html" aria-current="page">New developments</a>
+      <a href="listing.html">Buy</a>
+      <a href="#">Rent</a>
+      <a href="#sell">Sell</a>
+      <a href="#">Find an agent</a>
+    </nav>
+    <div class="header-end">
+      <a class="btn btn-quiet" href="#sell">Value my home</a>
+      <button class="btn btn-quiet menu-btn" aria-label="Open menu">Menu</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Phase 2 townhouses · <a href="development.html">Van der Hoff Park, Potchefstroom</a></p>
+        <h1 id="hero-title"><span class="count" id="left">17</span> of 48 homes left at Mooirivier Mews.</h1>
+        <dl class="facts">
+          <div><dt>From</dt><dd>R1,295,000</dd></div>
+          <div><dt>Keys from</dt><dd>March 2027</dd></div>
+          <div><dt>Levies about</dt><dd>R1,450 pm</dd></div>
+        </dl>
+        <div class="seg" role="group" aria-label="Bedrooms">
+          <button type="button" aria-pressed="true" data-beds="0">Any size</button>
+          <button type="button" aria-pressed="false" data-beds="2">2 bedrooms</button>
+          <button type="button" aria-pressed="false" data-beds="3">3 bedrooms</button>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" id="visit" href="development.html#reserve">Book a site visit</a>
+          <a class="btn btn-quiet" href="development.html">See the development</a>
+        </div>
+      </div>
+
+      <div class="plan-col">
+        <div class="plan" id="plan"></div>
+        <div class="legend" aria-hidden="true">
+          <span><i class="l-av"></i>Open</span><span><i class="l-re"></i>Reserved</span><span><i class="l-so"></i>Sold</span>
+        </div>
+        <div class="pick" id="pick" aria-live="polite">
+          <p class="empty">Tap an open plot to see the home, its price and when it's ready.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="devs-title" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="devs-title">Every new development, by homes left.</h2>
+        <p class="lead">Updated from the sales office each time a home is reserved, so what you see here is what's still open.</p>
+      </div>
+      <table class="ledger">
+        <thead><tr><th>Development</th><th class="hide-sm">Type</th><th>Homes left</th><th class="right">From</th><th class="right hide-sm">Ready</th></tr></thead>
+        <tbody id="ledger"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="build-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="build-title">Watch your home go up.</h2>
+        <p class="lead">We film every site once a month. If you've reserved, the new film lands on WhatsApp the day it's ready.</p>
+      </div>
+      <div class="films">
+        <a class="frame" href="development.html#build">
+          <span class="tag dark cam">Mooirivier Mews · November</span>
+          
+          <span class="play" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M3 1.5v15l13-7.5z" fill="#F4F3EF"/></svg></span>
+          <span class="cap"><span>Phase 2 walls are up on plots 13–24</span><span>28 Nov 2026</span></span>
+        </a>
+        <a class="frame" href="development.html#build"><span class="plate">October</span><span class="cap"><span>Roofs, phase 1</span><span>1:42</span></span></a>
+        <a class="frame" href="development.html#build"><span class="plate">September</span><span class="cap"><span>Foundations, phase 2</span><span>1:18</span></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="sell" aria-label="Resale homes and selling">
+    <div class="wrap split">
+      <div class="panel">
+        <h3>Looking for a resale home?</h3>
+        <p>Search 5,778 homes for sale by suburb, town or web reference.</p>
+        <form class="search" role="search" onsubmit="event.preventDefault(); location.href='listing.html'">
+          <label class="vh" for="q">Suburb, town or web ref</label>
+          <input class="field" id="q" name="q" placeholder="Grimbeeck Park, or C21P-4471" autocomplete="off">
+          <button class="btn btn-primary" type="submit">Search</button>
+        </form>
+        <a class="listing-mini" href="listing.html">
+          <span class="thumb">Photo · arise</span>
+          <span>
+            <span class="tag">On show Sun 29 Nov · 14:00–16:00</span>
+            <span class="lm-title" style="display:block">3 bedroom house in Grimbeeck Park</span>
+            <span class="lm-meta" style="display:block">R2,150,000 · 892 m² erf · 2 garages</span>
+          </span>
+        </a>
+      </div>
+      <div class="panel">
+        <h3>Selling in Potchefstroom?</h3>
+        <p>Tell us the suburb. The Century 21 Potchefstroom office will call you with recent sales on your street and a price range, before you sign anything.</p>
+        <form class="search" onsubmit="event.preventDefault(); this.querySelector('button').textContent='We\'ll call you';">
+          <label class="vh" for="sub">Your suburb</label>
+          <input class="field" id="sub" placeholder="Your suburb" autocomplete="address-level3">
+          <button class="btn btn-quiet" type="submit">Get a valuation</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h4>Regional offices</h4>
+        <ul class="offices">
+          <li>C21 North Coast</li><li>C21 Cape Life</li><li>C21 Montana</li><li>C21 Paarl</li><li>C21 Potchefstroom</li><li>C21 Student Hub</li><li>C21 Wildlife</li><li>C21 White River</li><li>C21 West Coast</li>
+        </ul>
+      </div>
+      <div><h4>Buy and rent</h4><ul><li><a href="index.html">New developments</a></li><li><a href="listing.html">Homes for sale</a></li><li><a href="#">Homes to rent</a></li><li><a href="#">Auctions</a></li></ul></div>
+      <div><h4>Century 21</h4><ul><li><a href="#">About us</a></li><li><a href="#">Join as an agent</a></li><li><a href="#">Privacy policy</a></li><li><a href="#">PAIA manual</a></li></ul></div>
+    </div>
+    <div class="foot-note"><span>Concept prepared for Century 21 South Africa by arise productions, Potchefstroom.</span><span>Not a live site. Listing counts from century21.co.za, 28 Nov 2026.</span></div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="../assets/data.js"></script>
+<script src="../assets/siteplan.js"></script>
+<script src="site.js"></script>
+<script>Site.home();</script>
+</body>
+</html>

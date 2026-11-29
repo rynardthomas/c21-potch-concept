@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About Century 21 Potchefstroom | Contact, valuations and email alerts (concept)</title>
+<meta name="description" content="Meet the Century 21 Potchefstroom team, ask for a valuation, sign up for email alerts or send us a message.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1C1C1D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23252526'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Arial' font-size='13' font-weight='700' fill='%23BEAF87'%3E21%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="inner.css">
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body class="inner">
+<div id="chrome-top"></div>
+
+<main>
+  <section class="night results-hero" aria-labelledby="of-title">
+    <div class="grain" aria-hidden="true"></div>
+    <div class="wrap">
+      <p class="kicker mono">About us</p>
+      <h1 class="title-xl" id="of-title">Century 21 <span class="gold">Potchefstroom.</span></h1>
+      <p class="lead-d" style="margin-top:var(--s4)">Homes for sale and to rent across Potchefstroom and the towns around it, from one local office. Call <a href="tel:+27181000041" style="color:var(--gold)">018 100 0041</a>, or use one of the forms below. Every message reaches an agent the same day.</p>
+    </div>
+  </section>
+
+  <section class="section" id="team" aria-labelledby="team-title">
+    <div class="wrap">
+      <div class="section-head reveal"><h2 id="team-title">Meet the team.</h2><p class="lead">The full team loads from the office's "Meet the team" page with the export. Shown here: the agents on the listings in this concept.</p></div>
+      <div class="team reveal" id="team-grid"></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0" aria-label="Contact the office">
+    <div class="wrap forms-3">
+      <div class="panel reveal" id="value">
+        <h3>What's my home worth?</h3>
+        <p>Tell us where it is. An agent calls you with recent sales on your street and a price range, before you sign anything.</p>
+        <form id="val-form" novalidate>
+          <label>Your name<input class="field" name="name" autocomplete="name"></label>
+          <label>Cellphone<input class="field" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="082 123 4567"></label>
+          <label>Suburb<select class="field" name="suburb" id="val-suburb"></select></label>
+          <p class="err-msg" role="alert" style="margin:0"></p>
+          <button class="btn btn-primary" type="submit">Ask for a valuation</button>
+        </form>
+      </div>
+      <div class="panel reveal" id="alerts">
+        <h3>Email alerts.</h3>
+        <p>Get new listings that match what you're looking for, the day they come on the market.</p>
+        <form id="al-form" novalidate>
+          <label>Email<input class="field" name="email" type="email" autocomplete="email" placeholder="you@example.co.za"></label>
+          <label>Suburb<select class="field" name="suburb" id="al-suburb"></select></label>
+          <label>Up to<select class="field" name="max" id="al-max"></select></label>
+          <p class="err-msg" role="alert" style="margin:0"></p>
+          <button class="btn btn-primary" type="submit">Email me new listings</button>
+        </form>
+      </div>
+      <div class="panel reveal" id="contact">
+        <h3>Send us a message.</h3>
+        <p>Questions about buying, selling, renting or De Leer.</p>
+        <form id="ct-form" novalidate>
+          <label>Your name<input class="field" name="name" autocomplete="name"></label>
+          <label>Cellphone<input class="field" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="082 123 4567"></label>
+          <label>Message<textarea class="field" name="message"></textarea></label>
+          <p class="err-msg" role="alert" style="margin:0"></p>
+          <button class="btn btn-primary" type="submit">Send</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="chrome-bottom"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="../assets/vendor/lenis.min.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/listings.js"></script>
+<script src="../assets/live.js"></script>
+<script src="office.js"></script>
+<script src="inner.js"></script>
+<script src="officepage.js"></script>
+<script>Office.mountChrome("about"); Inner.init(); OfficePage.init();</script>
+</body>
+</html>
