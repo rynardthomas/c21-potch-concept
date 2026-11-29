@@ -65,6 +65,7 @@ window.Story = (function () {
     pageMotion();
     magnetic();
     window.addEventListener("resize", () => scene && scene.resize());
+    if (window.ScrollTrigger) ScrollTrigger.config({ ignoreMobileResize: true });
   }
 
   /* ---------- Smooth scroll (wheel and trackpad; touch stays native) ---------- */
@@ -133,8 +134,8 @@ window.Story = (function () {
       // On phones the camera swings round to look west, so the long east–west spread runs down the screen
       // The whole town: De Leer is at the origin, the centre of Potch about 2.5 km south-west of it
       map: narrow
-        ? { x: -400, y: 17000, z: 2400 + 6500, tx: -400, ty: 0, tz: 2400 }
-        : { x: -400, y: 8200 * wideFit, z: 2200 + 7600 * wideFit, tx: -400, ty: 0, tz: 2200 },
+        ? { x: -150, y: 8200, z: 3600 - 900, tx: -150, ty: 0, tz: -900 }
+        : { x: -1300, y: 5200 * wideFit, z: 700 + 4800 * wideFit, tx: -1300, ty: 0, tz: 700 },
     };
   }
 
@@ -222,8 +223,7 @@ window.Story = (function () {
       gsap.ticker.add((time, deltaMs) => {
         if (!stageActive) return;
         scene.update(Math.min(deltaMs, 50) / 1000);
-        scene.render();
-        placeLabels();
+        if (scene.render(deltaMs)) placeLabels();
       });
     }
   }
@@ -233,21 +233,11 @@ window.Story = (function () {
   let townEls = [];
   /* The map's pins: every suburb with homes for sale (live from the app), De Leer, and landmarks */
   function mapPins() {
-    const L = window.C21Listings;
-    if (!L) return [];
-    const homes = window.C21Live ? C21Live.listings(L.homes) : L.homes;
-    const counts = {};
-    homes.filter((h) => h.kind === "sale" && h.status !== "sold").forEach((h) => (counts[h.suburb] = (counts[h.suburb] || 0) + 1));
-    const pins = Object.entries(counts)
-      .filter(([name]) => L.SUBURBS[name])
-      .map(([name, n]) => ({ kind: "suburb", label: name, dist: `${n} for sale`, count: n, lat: L.SUBURBS[name][0], lon: L.SUBURBS[name][1], href: `property.html?kind=sale&suburb=${encodeURIComponent(name)}` }));
-    const P = L.PLACES;
-    return [
-      { kind: "home", label: "De Leer", dist: "190 units", lat: P.deLeer.lat, lon: P.deLeer.lon, href: "#de-leer" },
-      { kind: "place", label: "North-West University", dist: "650 m", lat: P.nwu.lat, lon: P.nwu.lon, place: "right" },
-      { kind: "place", label: "Mooirivier Mall", dist: "", lat: P.mall.lat, lon: P.mall.lon, place: "right" },
-    ].concat(pins);
+    const P = window.C21Listings && C21Listings.PLACES;
+    const at = P ? P.deLeer : { lat: -26.6838, lon: 27.0999 };
+    return [{ kind: "home", label: "De Leer", dist: "190 units", lat: at.lat, lon: at.lon, href: "#de-leer" }];
   }
+
 
   function buildLabels() {
     const layer = $("#labels");
@@ -264,9 +254,13 @@ window.Story = (function () {
     });
   }
 
+  let atMap = false;
   function placeLabels() {
     if (!scene || !pinEls.length) return;
     const st = scene.state;
+    // Phones: lift the dark shade at the bottom of the screen once the map is showing
+    const nowMap = st.terrain > 0.4;
+    if (nowMap !== atMap) { atMap = nowMap; const stg = document.getElementById("stage"); if (stg) stg.classList.toggle("at-map", atMap); }
     if (st.terrain < 0.02) {
       if (pinEls[0].style.opacity !== "0") pinEls.forEach((el) => (el.style.opacity = "0"));
       return;

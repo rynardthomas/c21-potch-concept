@@ -142,13 +142,17 @@ window.Scene = (function () {
   function create(canvas, opts) {
     const mobile = !!opts.mobile;
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2));
+    // Phones: render sharp (up to 2x their pixels) but skip antialiasing, which a high-density screen
+    // barely needs and which costs the most. If the phone can't keep up, the resolution steps down a little.
+    const dpr = window.devicePixelRatio || 1;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile || dpr < 2, alpha: true, powerPreference: "high-performance" });
+    let pixelRatio = Math.min(dpr, 2);
+    renderer.setPixelRatio(pixelRatio);
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = mobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
     scene.fog = new THREE.Fog(COLORS.night, 30, 400);
@@ -462,7 +466,8 @@ window.Scene = (function () {
     if (MAP) {
       fillLayer(MAP.park, 0x2f3b2f, 0.9, -0.4);
       fillLayer(MAP.uni, 0x3a3428, 0.95, -0.35);
-      lineLayer(MAP.local, 0x8f8670, 0.28, 0);
+      // Small residential streets make the map busy (and slow on phones): faint on desktop, left out on phones
+      if (!mobile) lineLayer(MAP.local, 0x8f8670, 0.16, 0);
       lineLayer(MAP.minor, 0xbeaf87, 0.55, 0.1);
       lineLayer(MAP.major, 0xe2d3a6, 0.9, 0.2);
       lineLayer(MAP.water, 0x6f8c99, 0.95, 0.3);
@@ -492,10 +497,13 @@ window.Scene = (function () {
 
     /* ---------- Layout ---------- */
     let width = 1, height = 1;
-    function resize() {
+    function resize(force) {
       const r = canvas.getBoundingClientRect();
-      width = Math.max(1, r.width);
-      height = Math.max(1, r.height);
+      const w = Math.max(1, r.width), h = Math.max(1, r.height);
+      // The phone's address bar sliding in and out changes the height a little: don't rebuild for that
+      if (!force && w === width && Math.abs(h - height) < 120) return;
+      width = w;
+      height = h;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
@@ -611,7 +619,7 @@ window.Scene = (function () {
       const s = state.shift;
       if (s > 0.001) {
         const wide = width > 720;
-        camera.setViewOffset(width, height, wide ? -width * 0.2 * s : 0, wide ? 0 : height * 0.16 * s, width, height);
+        camera.setViewOffset(width, height, wide ? -width * 0.2 * s : 0, wide ? 0 : height * 0.22 * s, width, height);
       } else camera.clearViewOffset();
       camera.updateProjectionMatrix();
       scene.fog.near = dist * 1.4;
@@ -638,7 +646,26 @@ window.Scene = (function () {
       updateSite();
       updateCamera();
     }
-    function render() { renderer.render(scene, camera); }
+    // Only draw when something moved, and on phones step the resolution down if frames run slow
+    let lastKey = "", slow = 0, settled = 0;
+    function render(dtMs) {
+      const c = state.cam;
+      const key = [state.assemble, state.site, state.rise, state.terrain, state.pins, state.shift, c.x, c.y, c.z, c.tx, c.ty, c.tz, width, height].map((n) => Math.round(n * 1000)).join();
+      const idleMotion = state.assemble < 0.999 || state.terrain > 0.02;   // floating pieces / pulsing pin
+      if (key === lastKey && !idleMotion) { if (++settled > 2) return false; } else settled = 0;
+      lastKey = key;
+      if (mobile && dtMs) {
+        slow = dtMs > 26 ? slow + 1 : Math.max(0, slow - 1);
+        if (slow > 30 && pixelRatio > 1.25) {
+          pixelRatio = Math.max(1.25, pixelRatio - 0.25);
+          renderer.setPixelRatio(pixelRatio);
+          renderer.setSize(width, height, false);
+          slow = 0;
+        }
+      }
+      renderer.render(scene, camera);
+      return true;
+    }
 
     function project(p) {
       v.copy(p).project(camera);

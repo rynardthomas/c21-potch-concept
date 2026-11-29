@@ -154,7 +154,8 @@ html:not(.js) .intro, .intro.done { display: none; }
   .ch-map { top: calc(64px + 3vh); }
   .chapter { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55); }
   .stage::before { background: none; }
-  .stage::after { content: ""; position: absolute; inset: auto 0 0 0; height: 55%; z-index: 1; background: linear-gradient(transparent, rgba(28, 28, 29, 0.85)); pointer-events: none; }
+  .stage::after { content: ""; position: absolute; inset: auto 0 0 0; height: 62%; z-index: 1; background: linear-gradient(rgba(28, 28, 29, 0) 0%, rgba(28, 28, 29, 0.78) 38%, rgba(28, 28, 29, 0.95) 100%); pointer-events: none; }
+  .grain { display: none; }
   .chapter { z-index: 2; }
   .hero-sub, .ch-lead { font-size: 16px; }
   .build-steps li { padding: var(--s2) 0; }
@@ -242,3 +243,16 @@ html:not(.js) .intro, .intro.done { display: none; }
 .pin.place { background: rgba(28, 28, 29, 0.6); box-shadow: inset 0 0 0 1px rgba(244, 243, 239, 0.14); color: var(--on-dark-2); }
 .pin.place::before { box-shadow: inset 0 0 0 1.5px var(--on-dark-2); }
 .pin.place .n { color: var(--on-dark-2); }
+
+/* Phones: no frosted-glass blur over the moving 3D (it costs every frame); solid backgrounds instead */
+@media (max-width: 720px) {
+  .pin { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (max-width: 720px) {
+  .site-header.on-dark { background: rgba(28, 28, 29, 0.94); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (max-width: 720px) {
+  .stage::after { transition: opacity 400ms ease; }
+  .stage.at-map::after { opacity: 0; }
+  .stage.at-map::before { background: linear-gradient(rgba(28, 28, 29, 0.85), transparent 45%); }
+}
