@@ -5,10 +5,10 @@
  * every frame from those numbers. Lenis smooths the wheel; touch scrolling stays native.
  *
  * Chapters (timeline seconds, not real seconds):
- *   0.0 – 1.1   Hero: one De Leer unit floats in pieces
- *   1.0 – 4.8   Everything in 30.5 m²: the unit assembles, its light comes on
- *   4.8 – 7.6   Drone rise: the blocks go up around the courtyard, the unit count climbs to 190
- *   7.6 – 10.4  The neighbourhood: walking rings at 80, 400 and 650 m with the places De Leer lists
+ *   0.0 – 1.1   Hero: Heiland's Unit 18 floats as an exploded drawing over its own ground-floor plan
+ *   1.0 – 4.8   Built from the drawing: slab, brick courses, windows, kitchen, ceilings, trusses, roof sheets
+ *   4.8 – 7.6   Drone rise: De Land Estate's roads and walls come up and the other 24 homes rise, the count climbs to 25
+ *   7.6 – 10.4  The town: rings at 1, 2 and 3 km round the estate, with NWU, Mediclinic and the mall
  */
 window.Story = (function () {
   "use strict";
@@ -18,6 +18,8 @@ window.Story = (function () {
 
   let scene = null;
   let stageActive = true;
+  // Heiland, De Land Estate: Sweepslag Laan, Ferdinand Postmapark (OpenStreetMap; approximate, about 100 m)
+  const HEILAND_AT = { lat: -26.6631, lon: 27.1134 };
 
   function init() {
     const root = document.documentElement;
@@ -40,7 +42,7 @@ window.Story = (function () {
           dev,
           developments: C21.developments,
           mapPins: mapPins(),
-          deLeer: window.C21Listings ? C21Listings.PLACES.deLeer : null,
+          home: HEILAND_AT,
           mobile: window.matchMedia("(max-width: 720px)").matches,
         });
       } catch (err) {
@@ -121,21 +123,21 @@ window.Story = (function () {
 
   /* ---------- Camera positions for each chapter ---------- */
   function cameraKeys(narrow) {
-    // Distances are in metres around the hero unit (first floor, north block)
-    const p = scene ? scene.plot15 : { x: 2, y: 3.1, z: -24.5 };
+    // Metres round Unit 18 (its centre is the origin; x east, z south on the plan)
+    const p = scene ? scene.plot15 : { x: 0, y: 0, z: 0 };
+    const e = scene ? scene.estate : { x: -39.3, y: 0, z: -17 };
     const at = (dx, dy, dz, tx, ty, tz) => ({ x: p.x + dx, y: p.y + dy, z: p.z + dz, tx: p.x + tx, ty: p.y + ty, tz: p.z + tz });
     const aspect = window.innerWidth / window.innerHeight;
     const wideFit = Math.min(2.6, Math.max(1, 1.3 / aspect)); // pull back on tall phone screens
     return {
-      hero: narrow ? at(18, 12, 25, 0, 1.2, 0) : at(14, 9.5, 19, 0, 1.2, 0),
-      build: narrow ? at(-11, 9, 15, 0, 1.0, 0) : at(-8, 7.5, 11.5, 0, 1.0, 0),
-      drone: { x: 18, y: 78 * wideFit, z: 92 * wideFit, tx: 0, ty: 0, tz: 0 },
-      // The map sits low in the frame so the chapter title has the top-left corner
-      // On phones the camera swings round to look west, so the long east–west spread runs down the screen
-      // The whole town: De Leer is at the origin, the centre of Potch about 2.5 km south-west of it
+      // the exploded drawing stands about 18 m tall; the camera looks at its middle
+      hero: narrow ? at(38, 30, 52, 0, 7, 0) : at(33, 24, 41, 0, 6.5, 0),
+      build: narrow ? at(-27, 22, 36, 0, 2.0, 0) : at(-21, 16.5, 27, 0, 1.6, 0),
+      drone: { x: e.x + 55, y: 90 * wideFit, z: e.z + 85 * wideFit, tx: e.x, ty: 0, tz: e.z },
+      // The whole town: the estate is at the origin, the centre of Potch about 5.5 km south-south-west of it
       map: narrow
-        ? { x: -600, y: 13500, z: -400 + 4000, tx: -600, ty: 0, tz: -400 }
-        : { x: -2300, y: 6400 * wideFit, z: 1300 + 5600 * wideFit, tx: -2300, ty: 0, tz: 1300 },
+        ? { x: -1940, y: 13500, z: 1890 + 4000, tx: -1940, ty: 0, tz: 1890 }
+        : { x: -1800, y: 7200 * wideFit, z: 1700 + 6300 * wideFit, tx: -1800, ty: 0, tz: 1700 },
     };
   }
 
@@ -203,7 +205,7 @@ window.Story = (function () {
       tl.eventCallback("onUpdate", () => {
         if (!scene) return;
         const a = s.assemble;
-        const step = a < 0.24 ? 0 : a < 0.56 ? 1 : a < 0.82 ? 2 : 3;
+        const step = a < 0.4 ? 0 : a < 0.58 ? 1 : a < 0.76 ? 2 : 3;
         if (step !== lastStep) {
           steps.forEach((li, i) => li.classList.toggle("on", i <= step));
           lastStep = step;
@@ -231,20 +233,22 @@ window.Story = (function () {
   /* ---------- HTML labels pinned to the 3D map ---------- */
   let pinEls = [];
   let townEls = [];
-  /* The map's pins: every suburb with homes for sale (live from the app), De Leer, and landmarks */
+  /* The map's pins: Heiland and the places people ask about, with straight-line distances from the estate */
   function mapPins() {
     const P = (window.C21Listings && C21Listings.PLACES) || {};
-    const at = P.deLeer || { lat: -26.6838, lon: 27.0999 };
-    // De Leer plus the landmarks students and parents ask about. Walking figures are De Leer's own;
-    // driving distances are measured on the map from De Leer's approximate position.
+    const at = HEILAND_AT;
+    const km = (q) => {
+      const r = Math.PI / 180, dLat = (q.lat - at.lat) * r, dLon = (q.lon - at.lon) * r * Math.cos(((q.lat + at.lat) / 2) * r);
+      return 6371 * Math.hypot(dLat, dLon);
+    };
     const short = window.innerWidth <= 720;   // phones get shorter labels so they fit beside their dots
+    const d = (q) => { const k = km(q); const t = k < 10 ? k.toFixed(1) : Math.round(k); return short ? `${t} km` : `about ${t} km`; };
     const marks = [
-      P.nwu && { kind: "place", label: short ? "NWU" : "North-West University", dist: short ? "650 m" : "650 m · 8 min walk", lat: P.nwu.lat, lon: P.nwu.lon, link: true },
-      P.junction && { kind: "place", label: short ? "Junction" : "Mooirivier Junction", dist: short ? "80 m" : "80 m · 1 min walk", lat: P.junction.lat, lon: P.junction.lon, link: true },
-      P.hospital && { kind: "place", label: "Mediclinic", dist: short ? "2 km" : "about 2 km", lat: P.hospital.lat, lon: P.hospital.lon, link: true },
-      P.mall && { kind: "place", label: short ? "Mall" : "Mooirivier Mall", dist: short ? "3 km" : "about 3 km", lat: P.mall.lat, lon: P.mall.lon, link: true },
+      P.nwu && { kind: "place", label: short ? "NWU" : "North-West University", dist: d(P.nwu), lat: P.nwu.lat, lon: P.nwu.lon, link: true },
+      P.hospital && { kind: "place", label: "Mediclinic", dist: d(P.hospital), lat: P.hospital.lat, lon: P.hospital.lon, link: true },
+      P.mall && { kind: "place", label: short ? "Mall" : "Mooirivier Mall", dist: d(P.mall), lat: P.mall.lat, lon: P.mall.lon, link: true },
     ].filter(Boolean);
-    return [{ kind: "home", label: "De Leer", dist: "190 units", lat: at.lat, lon: at.lon, href: "#de-leer" }].concat(marks);
+    return [{ kind: "home", label: "Heiland", dist: "25 homes", lat: at.lat, lon: at.lon }].concat(marks);
   }
 
 
