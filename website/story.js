@@ -146,6 +146,7 @@ window.Story = (function () {
     const header = $("#header");
     const steps = $$("#build-steps li");
     const riseCount = $("#rise-count");
+    const riseNoun = $("#rise-noun");
     const bar = $("#progress-bar");
     let lastLeft = -1;
     let lastStep = -1;
@@ -213,6 +214,7 @@ window.Story = (function () {
         const count = scene.builtCount();
         if (count !== lastLeft) {
           riseCount.textContent = count;
+          if (riseNoun) riseNoun.textContent = count === 1 ? "home" : "homes";
           lastLeft = count;
         }
       });
