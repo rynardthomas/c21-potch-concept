@@ -492,7 +492,15 @@ window.Scene = (function () {
       glow.scale.setScalar(p.kind === "suburb" ? 260 + Math.min(p.count || 0, 40) * 14 : p.kind === "home" ? 420 : 200);
       glow.position.copy(pos).setY(10);
       hood.add(glow);
-      return { ...p, pos, glow, delay: p.kind === "home" ? 0 : 0.1 + (i % 12) * 0.05, t: 0 };
+      // A dashed gold line from De Leer to each landmark shows how close it is
+      let link = null;
+      if (p.link) {
+        const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(mapX(DL.lon), 6, mapZ(DL.lat)), new THREE.Vector3(pos.x, 6, pos.z)]);
+        link = new THREE.Line(g, new THREE.LineDashedMaterial({ color: COLORS.gold, dashSize: 60, gapSize: 40, transparent: true, opacity: 0, depthWrite: false }));
+        link.computeLineDistances();
+        hood.add(link);
+      }
+      return { ...p, pos, glow, link, delay: p.kind === "home" ? 0 : 0.1 + (i % 12) * 0.05, t: 0 };
     });
 
     /* ---------- Layout ---------- */
@@ -604,6 +612,7 @@ window.Scene = (function () {
       PLACES.forEach((p) => {
         p.t = ease(clamp01((state.pins - p.delay) / 0.5));
         p.glow.material.opacity = p.t * (p.kind === "place" ? 0.5 : 0.85 + 0.15 * Math.sin(time * 3 + p.delay * 10));
+        if (p.link) p.link.material.opacity = p.t * 0.75;
       });
       rings.forEach((ring, i) => { ring.scale.setScalar(Math.max(0.001, ease(clamp01((state.terrain - i * 0.15) / 0.6)))); });
     }

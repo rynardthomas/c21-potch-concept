@@ -8,7 +8,7 @@ window.HomeOffice = (function () {
     const sale = all.filter((h) => h.kind === "sale");
     const L = O.L;
     $("#find-note").textContent = `${L.OFFICE.totals.sale} homes for sale and ${L.OFFICE.totals.rent} to rent with Century 21 Potchefstroom. Same filters as the office's current site.`;
-    const latest = sale.filter((h) => h.fromApp).concat(sale.filter((h) => !h.fromApp)).slice(0, 6);
+    const latest = sale.filter((h) => h.fromApp).concat(sale.filter((h) => !h.fromApp)).slice(0, 8);
     $("#latest").innerHTML = latest.map(O.card).join("");
     const day = C21.showDay();
     const iso = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;

@@ -256,3 +256,11 @@ html:not(.js) .intro, .intro.done { display: none; }
   .stage.at-map::after { opacity: 0; }
   .stage.at-map::before { background: linear-gradient(rgba(28, 28, 29, 0.85), transparent 45%); }
 }
+/* Latest homes on the home page: 8 cards, 4 across on wide screens, 2 across on phones */
+@media (min-width: 1101px) { #latest.grid-homes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  #latest.grid-homes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+  #latest .home-card .body { padding: var(--s3); }
+  #latest .home-card h3 { font-size: 14px; }
+  #latest .home-card .meta { font-size: 12px; }
+}

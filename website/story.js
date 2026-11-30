@@ -134,8 +134,8 @@ window.Story = (function () {
       // On phones the camera swings round to look west, so the long east–west spread runs down the screen
       // The whole town: De Leer is at the origin, the centre of Potch about 2.5 km south-west of it
       map: narrow
-        ? { x: -150, y: 8200, z: 3600 - 900, tx: -150, ty: 0, tz: -900 }
-        : { x: -1300, y: 5200 * wideFit, z: 700 + 4800 * wideFit, tx: -1300, ty: 0, tz: 700 },
+        ? { x: -600, y: 13500, z: -400 + 4000, tx: -600, ty: 0, tz: -400 }
+        : { x: -2300, y: 6400 * wideFit, z: 1300 + 5600 * wideFit, tx: -2300, ty: 0, tz: 1300 },
     };
   }
 
@@ -233,10 +233,20 @@ window.Story = (function () {
   let townEls = [];
   /* The map's pins: every suburb with homes for sale (live from the app), De Leer, and landmarks */
   function mapPins() {
-    const P = window.C21Listings && C21Listings.PLACES;
-    const at = P ? P.deLeer : { lat: -26.6838, lon: 27.0999 };
-    return [{ kind: "home", label: "De Leer", dist: "190 units", lat: at.lat, lon: at.lon, href: "#de-leer" }];
+    const P = (window.C21Listings && C21Listings.PLACES) || {};
+    const at = P.deLeer || { lat: -26.6838, lon: 27.0999 };
+    // De Leer plus the landmarks students and parents ask about. Walking figures are De Leer's own;
+    // driving distances are measured on the map from De Leer's approximate position.
+    const short = window.innerWidth <= 720;   // phones get shorter labels so they fit beside their dots
+    const marks = [
+      P.nwu && { kind: "place", label: short ? "NWU" : "North-West University", dist: short ? "650 m" : "650 m · 8 min walk", lat: P.nwu.lat, lon: P.nwu.lon, link: true },
+      P.junction && { kind: "place", label: short ? "Junction" : "Mooirivier Junction", dist: short ? "80 m" : "80 m · 1 min walk", lat: P.junction.lat, lon: P.junction.lon, link: true },
+      P.hospital && { kind: "place", label: "Mediclinic", dist: short ? "2 km" : "about 2 km", lat: P.hospital.lat, lon: P.hospital.lon, link: true },
+      P.mall && { kind: "place", label: short ? "Mall" : "Mooirivier Mall", dist: short ? "3 km" : "about 3 km", lat: P.mall.lat, lon: P.mall.lon, link: true },
+    ].filter(Boolean);
+    return [{ kind: "home", label: "De Leer", dist: "190 units", lat: at.lat, lon: at.lon, href: "#de-leer" }].concat(marks);
   }
+
 
 
   function buildLabels() {

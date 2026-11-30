@@ -130,7 +130,7 @@
   const sunday = () => C21.showDay();
   const hh = (h) => String(Math.floor(h)).padStart(2, "0") + ":" + String(Math.round((h % 1) * 60)).padStart(2, "0");
   const dayLabel = (d) => `${d.toLocaleDateString("en-ZA", { weekday: "short" })} ${d.getDate()} ${d.toLocaleDateString("en-ZA", { month: "short" })}`;
-  const thumb = (h) => (h.photos && h.photos[0] ? OL.IMG(h.photos[0]) : "");
+  const thumb = (h) => (h.photos && h.photos[0] ? OL.IMG(h.photos[0], "Crop600x400") : "");
   const statusTag = (h) => h.status === "sold" ? `<span class="tag sold">Sold</span>` : h.status === "offer" ? `<span class="tag reserved">Under offer</span>` : `<span class="tag available">Active</span>`;
   const titleOf = (h) => h.title || `${h.beds} Bedroom ${h.type === "Apartment" ? "Apartment / Flat" : h.type} ${h.kind === "rent" ? "To Rent" : "For Sale"} in ${h.suburb}`;
   const alertMatches = (h) => (live ? live.alerts().filter((a) => live.matches(a, h)) : []);

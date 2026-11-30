@@ -27,7 +27,7 @@ window.Office = (function () {
       _d: true,
       title: h.title || `${h.beds} Bedroom ${what} ${h.kind === "rent" ? "To Rent" : "For Sale"} in ${h.suburb}`,
       photoUrls: h.photoUrls || (h.photos || []).map((p) => IMG(p)),
-      thumbUrl: h.thumbUrl || (h.photos && h.photos[0] ? IMG(h.photos[0]) : ""),
+      thumbUrl: h.thumbUrl || (h.photos && h.photos[0] ? IMG(h.photos[0], "Crop600x400") : ""),
       art: h.art || 1 + (String(h.key).length % 4),
     };
   }

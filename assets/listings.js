@@ -69,15 +69,26 @@
         desc: "Modern full-title home in a Baillie Park complex. This double-storey home is in a small, well-maintained complex with low levies and low maintenance, ideal for families looking for comfort and security …" }),
   ];
 
+
+  /* Photos: read from the office's public site on 30 Nov 2026, one page at a time with pauses.
+     The 8 newest listings have their gallery (up to 12 photos); the rest have their cover photo.
+     Listings without a number on our first pass are matched to the office's listing numbers by suburb, type and bedrooms. */
+  const GALLERY = {"117847122": ["390838901", "390838902", "390838903", "390838904", "390838905", "390838906", "390838907", "390838908", "390838909", "390838910", "390838911", "390838912"], "117823369": ["390377572", "390377573", "390377574", "390377575", "390377576", "390377577", "390377578", "390377579", "390377580", "390377581", "390377582", "390377583"], "117821511": ["390341185", "390341186", "390341187", "390341188", "390341189", "390341190", "390341191", "390341192", "390341193", "390341194", "390341195", "390341196"], "117831354": ["390529342", "390529343", "390529344", "390529345", "390529346", "390529347", "390529348", "390529349", "390529350", "390529351", "390529352", "390529353"], "117848868": ["390870728", "390870729", "390870730", "390870731", "390870732", "390870733", "390870734", "390870735", "390870736", "390870737", "390870738", "390870739"], "117775417": ["389473005", "389473006", "389473007", "389473008", "389473009", "389473010", "389473011", "389473012", "389473013", "389473014", "389473015", "389473016"], "117778647": ["389542809", "389542810", "389542811", "389542812", "389542813", "389542814", "389542815", "389542816", "389542817", "389542818", "389542819", "389542820"], "117744646": ["388692317", "388692286", "388692310", "388692296", "388692294", "388692293", "388692295", "388692297", "388692292", "388692291", "388692289", "388692298"]};
+  const COVER = {"117711095": "388242811", "117734685": "388693342", "117696042": "387957642", "117712535": "388266386", "117687664": "387796974", "117669544": "387466994", "117642614": "386978547", "117642675": "386979389", "117628538": "386725080"};
+  const SLUG = {"117847122": "2-bedroom-townhouse-for-sale-in-parys", "117823369": "2-bedroom-townhouse-for-sale-in-dassie-rand", "117821511": "2-bedroom-apartment-flat-for-sale-in-die-bult", "117831354": "4-bedroom-house-for-sale-in-potchefstroom-central", "117848868": "3-bedroom-townhouse-for-sale-in-die-bult", "117775417": "5-bedroom-house-for-sale-in-heilige-akker", "117778647": "3-bedroom-house-for-sale-in-grimbeeck-park", "117744646": "4-bedroom-house-for-sale-in-potchefstroom-central", "117711095": "3-bedroom-townhouse-for-sale-in-potchefstroom-central", "117705363": "2-bedroom-apartment-flat-for-sale-in-potchefstroom-central", "117734685": "3-bedroom-house-for-sale-in-miederpark", "117696042": "3-bedroom-house-for-sale-in-die-bult", "117712535": "2-bedroom-apartment-flat-for-sale-in-die-bult", "117687664": "4-bedroom-house-for-sale-in-potchefstroom-central", "117669544": "4-bedroom-house-for-sale-in-potchefstroom-rural", "117642614": "3-bedroom-townhouse-for-sale-in-van-der-hoff-park", "117642675": "3-bedroom-townhouse-for-sale-in-potchefstroom-central", "117628538": "3-bedroom-house-for-sale-in-baillie-park"};
+  const MATCH = {"Miederpark|House|3": "117734685", "Die Bult|House|3": "117696042", "Die Bult|Apartment|2": "117712535", "Potchefstroom Central|House|4": "117687664", "Potchefstroom Rural|House|4": "117669544", "Van Der Hoff Park|Townhouse|3": "117642614", "Potchefstroom Central|Townhouse|3": "117642675", "Baillie Park|House|3": "117628538"};
+
   // Every listing gets a stable key for our pages, its title and its photos
   homes.forEach((h, i) => {
+    if (!h.id) h.id = MATCH[`${h.suburb}|${h.type}|${h.beds}`] || "";
+    if (!h.photos || !h.photos.length) h.photos = GALLERY[h.id] || (COVER[h.id] ? [COVER[h.id]] : []);
     h.key = h.id || `p1-${i + 1}`;
     h.town = h.town || "Potchefstroom";
     const what = h.type === "Apartment" ? "Apartment / Flat" : h.type;
     h.title = `${h.beds} Bedroom ${what} ${h.kind === "rent" ? "To Rent" : "For Sale"} in ${h.suburb}`;
     h.photoUrls = h.photos.map((p) => IMG(p));
-    h.thumbUrl = h.photos[0] ? IMG(h.photos[0]) : "";
-    h.sourceUrl = h.id ? `${OFFICE.site}/${h.id}` : `${OFFICE.site}/property-for-sale`;
+    h.thumbUrl = h.photos[0] ? IMG(h.photos[0], "Crop600x400") : "";   // small size for cards: faster on phones
+    h.sourceUrl = h.id ? `${OFFICE.site}/${SLUG[h.id] ? SLUG[h.id] + "-" : ""}${h.id}` : `${OFFICE.site}/property-for-sale`;
     h.art = (i % 4) + 1;
   });
 
@@ -102,7 +113,8 @@
     deLeer: { name: "De Leer", lat: -26.6838, lon: 27.0999, note: "Approximate: 80 m from Mooirivier Junction" },
     nwu: { name: "North-West University", lat: -26.6884, lon: 27.09217 },
     junction: { name: "Mooirivier Junction", lat: -26.68333, lon: 27.10062 },
-    mall: { name: "Mooirivier Mall", lat: -26.7126, lon: 27.1055 },
+    mall: { name: "Mooirivier Mall", lat: -26.71286, lon: 27.1057 },
+    hospital: { name: "Mediclinic Potchefstroom", lat: -26.68983, lon: 27.08171 },
   };
 
   const exported = Array.isArray(window.C21_EXPORT) ? window.C21_EXPORT : null;
