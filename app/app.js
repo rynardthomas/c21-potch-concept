@@ -138,31 +138,43 @@
   /* ---------- Shell ---------- */
   icons.list = I('<path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>');
   icons.bell = I('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>');
+  // [id, label, icon, count, group]. office-screens.js adds the rest before the app starts.
   const routes = [
-    ["today", "Today", icons.today],
-    ["listings", "Listings", icons.list],
-    ["leads", "Lead Desk", icons.leads, () => 2 + websiteLeads().length],
-    ["deals", "Deals", icons.deals],
-    ["studio", "New listing", icons.studio],
-    ["alerts", "Email alerts", icons.bell, () => (live ? live.alerts().length : 0)],
-    ["reports", "Seller reports", icons.reports],
-    ["fica", "FICA Vault", icons.fica],
-    ["devs", "Developments", icons.devs],
+    ["today", "Today", icons.today, null, "My day"],
+    ["listings", "Listings", icons.list, null, "Selling"],
+    ["leads", "Lead Desk", icons.leads, () => 2 + websiteLeads().length, "Selling"],
+    ["deals", "Deals", icons.deals, null, "Selling"],
+    ["studio", "New listing", icons.studio, null, "Marketing"],
+    ["alerts", "Email alerts", icons.bell, () => (live ? live.alerts().length : 0), "Marketing"],
+    ["reports", "Seller reports", icons.reports, null, "Selling"],
+    ["fica", "FICA Vault", icons.fica, null, "Office"],
+    ["devs", "Developments", icons.devs, null, "Selling"],
   ];
+  const GROUPS = ["My day", "Selling", "Rentals", "Marketing", "Office"];
+  // Phone tab bar: four main screens and More
+  const tabs = [["today", "Today", icons.today], ["listings", "Listings", icons.list], ["leads", "Leads", icons.leads], ["deals", "Deals", icons.deals], ["more", "More", icons.more]];
+  const persona = { name: "Office", org: "Century 21 Potchefstroom", initials: "21", extra: "" };
 
+  function navLink([id, label, ic, n], cur) {
+    const c = typeof n === "function" ? n() : n;
+    return `<a href="#${id}" ${cur === id ? 'aria-current="page"' : ""}>${ic}${label}${c ? `<span class="count">${c}</span>` : ""}</a>`;
+  }
   function shell(cur) {
     $("#side").innerHTML = `
       <div class="brand"><div class="word">CENTURY 21</div><div class="sub">Potchefstroom · office app</div></div>
-      ${routes.map(([id, label, ic, n]) => { const c = typeof n === "function" ? n() : n; return `<a href="#${id}" ${cur === id ? 'aria-current="page"' : ""}>${ic}${label}${c ? `<span class="count">${c}</span>` : ""}</a>`; }).join("")}
-      <a class="site-link" href="${WEB}index.html" target="_blank" rel="noopener">Open the website ↗</a>
-      <div class="me"><div class="avatar">21</div><div><div class="n">Office</div><div class="o">Century 21 Potchefstroom</div></div></div>
-      ${live ? `<p class="link-note"><i></i>Linked to the website</p>` : ""}
-      <p class="concept-note">Concept by arise productions · sample data${live ? ` · <button type="button" class="linkish" id="reset-demo">Reset demo</button>` : ""}</p>`;
+      <div class="nav-scroll">${GROUPS.map((g) => {
+        const items = routes.filter((r) => (r[4] || "Selling") === g);
+        return items.length ? `<div class="nav-group"><div class="nav-h">${g}</div>${items.map((r) => navLink(r, cur)).join("")}</div>` : "";
+      }).join("")}
+      <a class="site-link" href="${WEB}index.html" target="_blank" rel="noopener">Open the website ↗</a></div>
+      <div class="me"><div class="avatar">${esc(persona.initials)}</div><div><div class="n">${esc(persona.name)}</div><div class="o">${esc(persona.org)}</div></div></div>
+      ${persona.extra}
+      <p class="concept-note">${live ? `<span class="link-note"><i></i>Linked to the website</span> · ` : ""}Concept by arise productions · sample data${live ? ` · <button type="button" class="linkish" id="reset-demo">Reset demo</button>` : ""}</p>`;
     const reset = $("#reset-demo");
-    if (reset) reset.addEventListener("click", () => live.reset());
-    const tabs = [["today", "Today", icons.today], ["listings", "Listings", icons.list], ["leads", "Leads", icons.leads], ["deals", "Deals", icons.deals], ["more", "More", icons.more]];
-    const inMore = ["studio", "alerts", "reports", "fica", "devs", "more"].includes(cur);
+    if (reset) reset.addEventListener("click", () => { window.dispatchEvent(new Event("c21-reset")); live.reset(); });
+    const inMore = !tabs.some(([id]) => id === cur && id !== "more");
     $("#tabbar").innerHTML = tabs.map(([id, label, ic]) => `<a href="#${id}" ${cur === id || (id === "more" && inMore) ? 'aria-current="page"' : ""}>${ic}${label}</a>`).join("");
+    window.dispatchEvent(new CustomEvent("c21-shell", { detail: cur }));
   }
 
   /* ---------- Toast with Undo ---------- */
@@ -475,13 +487,13 @@
 
   screens.more = () => `
     <header class="page-head"><div><h1>More</h1></div></header>
-    <div class="needs">
-      <a class="card need" href="#studio"><div class="t">New listing</div><span class="arrow">→</span></a>
-      <a class="card need" href="#alerts"><div class="t">Email alerts</div><span class="arrow">→</span></a>
-      <a class="card need" href="#devs"><div class="t">Example development (plot by plot)</div><span class="arrow">→</span></a>
-      <a class="card need" href="#reports"><div class="t">Seller reports</div><span class="arrow">→</span></a>
-      <a class="card need" href="#fica"><div class="t">FICA Vault</div><span class="tag err">1 missing</span></a>
-    </div>`;
+    ${GROUPS.map((g) => {
+      const items = routes.filter((r) => (r[4] || "Selling") === g && !tabs.some(([id]) => id === r[0]));
+      return items.length ? `<h2 class="h2">${g}</h2><div class="needs">${items.map(([id, label, , n]) => {
+        const c = typeof n === "function" ? n() : n;
+        return `<a class="card need" href="#${id}"><div class="t">${label}</div>${c ? `<span class="tag warn">${c}</span>` : `<span class="arrow" aria-hidden="true">→</span>`}</a>`;
+      }).join("")}</div>` : "";
+    }).join("")}`;
 
   /* ---------- Behaviour per screen ---------- */
   const bind = {
@@ -656,6 +668,7 @@
     document.title = `${(routes.find((r) => r[0] === key) || ["", "More"])[1]} · Century 21 Potchefstroom office app (concept)`;
     document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => (location.hash = b.dataset.go)));
     bind[key] && bind[key](sub);
+    window.dispatchEvent(new CustomEvent("c21-render", { detail: { id: key, sub } }));
   }
   window.addEventListener("hashchange", () => { render(); $("#main").focus({ preventScroll: true }); window.scrollTo(0, 0); });
 
@@ -669,5 +682,12 @@
     if (id === "today" || id === "leads") render(); else shell(id);
     toast(`New website request from ${change.lead.name}`);
   });
-  render();
+
+  // Shared with the other app files (office-data.js, assistant.js, office-screens.js)
+  window.C21App = {
+    screens, bind, routes, tabs, persona, render, toast, pending, esc, icons, I,
+    officeHomes, websiteLeads, allLeads, leads, deals, fica, STAGES, dealLine, fmtR,
+    live, OL, WEB, titleOf, thumb, statusTag, sunday, ymd, dayLabel, hh, alertMatches,
+    start() { render(); },
+  };
 })();
