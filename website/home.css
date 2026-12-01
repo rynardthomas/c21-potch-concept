@@ -52,7 +52,7 @@ html:not(.js) .intro, .intro.done { display: none; }
 @media (max-width: 1180px) { .live-pill { display: none; } }
 
 /* ---------- The story ---------- */
-.story { position: relative; height: 900vh; background: var(--night); }
+.story { position: relative; height: 825vh; background: var(--night); }
 .stage {
   position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
   background: radial-gradient(120% 90% at 70% 40%, #2A2A2C 0%, var(--night) 60%);
@@ -161,7 +161,7 @@ html:not(.js) .intro, .intro.done { display: none; }
   .build-steps li { padding: var(--s2) 0; }
   .build-steps li b { font-size: 16px; }
   .scroll-cue { display: none; }
-  .story { height: 760vh; }
+  .story { height: 695vh; }
   .town { display: none; }
   .pin { font-size: 12px; padding: 6px 10px 6px 8px; }
 }

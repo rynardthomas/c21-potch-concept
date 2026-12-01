@@ -200,7 +200,7 @@ window.Story = (function () {
         .to(s, { terrain: 1, duration: 1.4, ease: "power1.in" }, 8.4)
         .to(s, { pins: 1, duration: 1.2 }, 9.3)
         .fromTo(".ch-map", { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out" }, 9.4)
-        .to({}, { duration: 1.8 }, 10.1); // hold on the finished map so people can tap the pins
+        .to({}, { duration: 0.4 }, 10.5); // a short hold on the finished map, then straight on down the page
 
       // Text that follows the 3D: build steps and the homes-left count
       tl.eventCallback("onUpdate", () => {

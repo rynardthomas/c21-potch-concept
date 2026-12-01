@@ -129,7 +129,7 @@ window.Scene = (function () {
     const sheetTex = new THREE.TextureLoader().load(sh.uri);
     sheetTex.colorSpace = THREE.SRGBColorSpace;
     sheetTex.anisotropy = 4;
-    const sheetMat = new THREE.MeshStandardMaterial({ map: sheetTex, roughness: 0.9, transparent: true, opacity: 1 });
+    const sheetMat = new THREE.MeshStandardMaterial({ map: sheetTex, roughness: 0.9, transparent: true, opacity: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 });   // between the pavers and the asphalt
     const sheet = new THREE.Mesh(new THREE.PlaneGeometry(sh.x1 - sh.x0, sh.z1 - sh.z0), sheetMat);
     sheet.rotation.x = -Math.PI / 2;
     sheet.position.set((sh.x0 + sh.x1) / 2, -0.035, (sh.z0 + sh.z1) / 2);
@@ -171,6 +171,9 @@ window.Scene = (function () {
       }
       const p = PALETTE[name] || [0x9a9a96, 0.9];
       const m = new THREE.MeshStandardMaterial({ color: p[0], roughness: p[1], metalness: p[2] || 0, side: side || THREE.FrontSide });
+      // The concrete roof slab's edge sits in exactly the same plane as the plastered wall below it, so the two used to
+      // flicker against each other (the shimmering band under the roof). Push the bare concrete back so the paint wins.
+      if (name === "concrete") { m.polygonOffset = true; m.polygonOffsetFactor = 3; m.polygonOffsetUnits = 12; }
       if (GLOW.includes(name)) { m.emissive = new THREE.Color(COLORS.lit); m.emissiveIntensity = 0; lit.glow.push(m); }
       return wrap(m);
     }
@@ -270,8 +273,15 @@ window.Scene = (function () {
     // paving, lawns, parking, the street, the boundary wall
     const site = new THREE.Group();
     scene.add(site);
+    // Flat ground pieces sit at almost the same height (asphalt, parking lines, paving, lawn). Pull each layer
+    // slightly towards the camera in the depth test so they never fight over the same pixels while scrolling.
+    // Order follows the real heights in the model: pavers (-40 mm), asphalt (-35), parking lines (-30), lawn (0), kerbs (+30).
+    const GROUND_LAYER = { pavers: 1, pavers_dark: 1, asphalt: 3, road_paint: 4, lawn: 5, concrete: 5, kerb: 6 };
     decode(D.blocks.site).forEach((g) => {
-      const m = new THREE.Mesh(g.geo, material(g.mat, null));
+      const mt = material(g.mat, null);
+      const layer = GROUND_LAYER[g.mat];
+      if (layer) { mt.polygonOffset = true; mt.polygonOffsetFactor = -layer; mt.polygonOffsetUnits = -layer * 4; }
+      const m = new THREE.Mesh(g.geo, mt);
       m.receiveShadow = true;
       m.castShadow = !/lawn|pavers|asphalt|kerb|road/.test(g.mat);
       site.add(m);
@@ -435,6 +445,8 @@ window.Scene = (function () {
     }
 
     const ESTATE = new THREE.Vector3(...D.estate_centre);
+    const SUN_DIR = new THREE.Vector3(10, 17, -12).normalize(), ORIGIN = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+    const lightRot = new THREE.Matrix4(), lightInv = new THREE.Matrix4(), snapV = new THREE.Vector3();
     function updateCamera() {
       const c = state.cam;
       camera.position.set(c.x, c.y, c.z);
@@ -451,17 +463,32 @@ window.Scene = (function () {
       camera.updateProjectionMatrix();
       scene.fog.near = dist * 1.6;
       scene.fog.far = dist * 5;
-      // the sun's shadow box grows from the unit to the whole estate
-      const spread = lerp(12, 110, ease(clamp01(state.rise * 1.2 + state.site * 0.2)));
+      // Stable shadows. The shadow box used to grow smoothly with the scroll, and the sun followed the camera's focus,
+      // so the shadow map's pixels slid over the walls and paving on every frame: that's the flicker on roof edges and
+      // the parking. Now there are two fixed boxes (the unit, then the whole estate), the sun only moves in whole
+      // shadow-map pixels, and the bias follows the pixel size.
+      const estatePhase = state.rise > 0.02;
+      const spread = estatePhase ? 110 : 14;
       const sc = sun.shadow.camera;
-      if (Math.abs(sc.right - spread) > 0.01) {
+      if (sc.right !== spread) {
         sc.left = -spread; sc.right = spread; sc.top = spread; sc.bottom = -spread;
         sc.near = 0.5; sc.far = 700;
         sc.updateProjectionMatrix();
+        const texel = (2 * spread) / sun.shadow.mapSize.x;
+        sun.shadow.normalBias = texel * 2.5;
+        sun.shadow.bias = -0.0008;
+        sun.shadow.needsUpdate = true;
       }
-      const focus = v.copy(HERO).lerp(ESTATE, ease(clamp01(state.rise * 1.2)));
+      const focus = v.copy(estatePhase ? ESTATE : HERO);
+      const texel = (2 * spread) / sun.shadow.mapSize.x;
+      // snap the focus to the shadow map's grid, measured in the light's own view
+      lightRot.lookAt(SUN_DIR, ORIGIN, UP);
+      snapV.copy(focus).applyMatrix4(lightInv.copy(lightRot).transpose());
+      snapV.x = Math.round(snapV.x / texel) * texel;
+      snapV.y = Math.round(snapV.y / texel) * texel;
+      focus.copy(snapV.applyMatrix4(lightRot));
       sun.target.position.copy(focus);
-      sun.position.copy(focus).add(new THREE.Vector3(10, 17, -12).normalize().multiplyScalar(spread * 2.2));   // a morning sun from the north-east
+      sun.position.copy(focus).addScaledVector(SUN_DIR, spread * 2.2);   // a morning sun from the north-east
       rim.position.copy(focus).add(new THREE.Vector3(-14, 8, 16));
       sun.castShadow = state.terrain < 0.6;
     }
