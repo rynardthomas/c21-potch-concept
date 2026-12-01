@@ -110,11 +110,12 @@
   };
 
   const PLACES = {
-    deLeer: { name: "De Leer", lat: -26.6838, lon: 27.0999, note: "Approximate: 80 m from Mooirivier Junction" },
+    deLeer: { name: "De Leer", lat: -26.6834, lon: 27.1002, note: "Approximate: north of Oudebrug Street, Van der Hoff Park" },
     nwu: { name: "North-West University", lat: -26.6884, lon: 27.09217 },
     junction: { name: "Mooirivier Junction", lat: -26.68333, lon: 27.10062 },
     mall: { name: "Mooirivier Mall", lat: -26.71286, lon: 27.1057 },
     hospital: { name: "Mediclinic Potchefstroom", lat: -26.68983, lon: 27.08171 },
+    golf: { name: "Potchefstroom Country Club", lat: -26.71991, lon: 27.10703 },
   };
 
   const exported = Array.isArray(window.C21_EXPORT) ? window.C21_EXPORT : null;

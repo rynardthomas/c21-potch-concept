@@ -5,10 +5,10 @@
  * every frame from those numbers. Lenis smooths the wheel; touch scrolling stays native.
  *
  * Chapters (timeline seconds, not real seconds):
- *   0.0 – 1.1   Hero: Heiland's Unit 18 floats as an exploded drawing over its own ground-floor plan
- *   1.0 – 4.8   Built from the drawing: slab, brick courses, windows, kitchen, ceilings, trusses, roof sheets
- *   4.8 – 7.6   Drone rise: De Land Estate's roads and walls come up and the other 24 homes rise, the count climbs to 25
- *   7.6 – 10.4  The town: rings at 1, 2 and 3 km round the estate, with NWU, Mediclinic and the mall
+ *   0.0 – 1.1   Hero: one De Leer studio floats as an exploded drawing over its own 1:25 lay-out
+ *   1.0 – 4.8   Built from the drawing: floor, brick and plaster in courses, windows, kitchenette and bathroom, furniture
+ *   4.8 – 7.6   Drone rise: the site comes up and the other 189 units rise block by block, the count climbs to 190
+ *   7.6 – 10.4  The town: rings at 1, 2 and 3 km round De Leer, with NWU, Mediclinic, the mall and the golf course
  */
 window.Story = (function () {
   "use strict";
@@ -18,8 +18,8 @@ window.Story = (function () {
 
   let scene = null;
   let stageActive = true;
-  // Heiland, De Land Estate: Sweepslag Laan, Ferdinand Postmapark (OpenStreetMap; approximate, about 100 m)
-  const HEILAND_AT = { lat: -26.6631, lon: 27.1134 };
+  // De Leer Student Hub: Oudebrug Street, Van der Hoff Park Ext 80 (OpenStreetMap; approximate, about 100 m)
+  const DELEER_AT = (window.C21Listings && C21Listings.PLACES.deLeer) || { lat: -26.6834, lon: 27.1002 };
 
   function init() {
     const root = document.documentElement;
@@ -42,7 +42,7 @@ window.Story = (function () {
           dev,
           developments: C21.developments,
           mapPins: mapPins(),
-          home: HEILAND_AT,
+          home: DELEER_AT,
           mobile: window.matchMedia("(max-width: 720px)").matches,
         });
       } catch (err) {
@@ -123,21 +123,21 @@ window.Story = (function () {
 
   /* ---------- Camera positions for each chapter ---------- */
   function cameraKeys(narrow) {
-    // Metres round Unit 18 (its centre is the origin; x east, z south on the plan)
+    // Metres round the hero unit (its centre is the origin; x east, z south)
     const p = scene ? scene.plot15 : { x: 0, y: 0, z: 0 };
-    const e = scene ? scene.estate : { x: -39.3, y: 0, z: -17 };
+    const e = scene ? scene.estate : { x: 11.7, y: 0, z: -26.3 };
     const at = (dx, dy, dz, tx, ty, tz) => ({ x: p.x + dx, y: p.y + dy, z: p.z + dz, tx: p.x + tx, ty: p.y + ty, tz: p.z + tz });
     const aspect = window.innerWidth / window.innerHeight;
     const wideFit = Math.min(2.6, Math.max(1, 1.3 / aspect)); // pull back on tall phone screens
     return {
-      // the exploded drawing stands about 18 m tall; the camera looks at its middle
-      hero: narrow ? at(38, 30, 52, 0, 7, 0) : at(33, 24, 41, 0, 6.5, 0),
-      build: narrow ? at(-27, 22, 36, 0, 2.0, 0) : at(-21, 16.5, 27, 0, 1.6, 0),
-      drone: { x: e.x + 55, y: 90 * wideFit, z: e.z + 85 * wideFit, tx: e.x, ty: 0, tz: e.z },
-      // The whole town: the estate is at the origin, the centre of Potch about 5.5 km south-south-west of it
+      // the exploded unit stands about 8 m tall; the camera looks at its middle
+      hero: narrow ? at(21, 17, 30, 0, 3.4, 0) : at(13, 9.5, 16.5, 0, 2.6, 0),
+      build: narrow ? at(-15, 13, 21, 0, 1.2, 0) : at(-8.5, 7, 11.5, 0, 0.8, 0),
+      drone: { x: e.x + 95, y: 115 * wideFit, z: e.z + 140 * wideFit, tx: e.x, ty: 0, tz: e.z },
+      // The whole town: De Leer is at the origin; NWU, Mediclinic, the mall and the golf course lie south and west
       map: narrow
-        ? { x: -1940, y: 13500, z: 1890 + 4000, tx: -1940, ty: 0, tz: 1890 }
-        : { x: -1800, y: 7200 * wideFit, z: 1700 + 6300 * wideFit, tx: -1800, ty: 0, tz: 1700 },
+        ? { x: -600, y: 12500, z: 2100 + 3800, tx: -600, ty: 0, tz: 2100 }
+        : { x: -550, y: 6200 * wideFit, z: 2000 + 5200 * wideFit, tx: -550, ty: 0, tz: 2000 },
     };
   }
 
@@ -214,7 +214,7 @@ window.Story = (function () {
         const count = scene.builtCount();
         if (count !== lastLeft) {
           riseCount.textContent = count;
-          if (riseNoun) riseNoun.textContent = count === 1 ? "home" : "homes";
+          if (riseNoun) riseNoun.textContent = count === 1 ? "unit" : "units";
           lastLeft = count;
         }
       });
@@ -235,10 +235,16 @@ window.Story = (function () {
   /* ---------- HTML labels pinned to the 3D map ---------- */
   let pinEls = [];
   let townEls = [];
-  /* The map's pins: Heiland and the places people ask about, with straight-line distances from the estate */
+  /* The map's pins: De Leer and the places students ask about, with straight-line distances and a small icon each */
+  const ICONS = {
+    uni: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 1.5 9 12 14l8.5-4.05V16h1.5V9L12 4Zm-6 8.2V16c0 1.7 2.7 3.5 6 3.5s6-1.8 6-3.5v-3.8L12 15l-6-2.8Z"/></svg>',
+    hospital: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm5 4v3H7v4h3v3h4v-3h3v-4h-3V7h-4Z"/></svg>',
+    mall: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7V6a5 5 0 0 1 10 0v1h3l-1 14H5L4 7h3Zm2 0h6V6a3 3 0 0 0-6 0v1Zm-1 3a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm8 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg>',
+    golf: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v1.2l8 3.3-8 3.3V17.1c2.9.3 5 1.4 5 2.9 0 1.7-2.7 3-6 3s-6-1.3-6-3c0-1.2 1.3-2.2 3-2.7V2Zm8 17.5a1.5 1.5 0 1 0 0 .01Z"/></svg>',
+  };
   function mapPins() {
     const P = (window.C21Listings && C21Listings.PLACES) || {};
-    const at = HEILAND_AT;
+    const at = DELEER_AT;
     const km = (q) => {
       const r = Math.PI / 180, dLat = (q.lat - at.lat) * r, dLon = (q.lon - at.lon) * r * Math.cos(((q.lat + at.lat) / 2) * r);
       return 6371 * Math.hypot(dLat, dLon);
@@ -246,11 +252,12 @@ window.Story = (function () {
     const short = window.innerWidth <= 720;   // phones get shorter labels so they fit beside their dots
     const d = (q) => { const k = km(q); const t = k < 10 ? k.toFixed(1) : Math.round(k); return short ? `${t} km` : `about ${t} km`; };
     const marks = [
-      P.nwu && { kind: "place", label: short ? "NWU" : "North-West University", dist: d(P.nwu), lat: P.nwu.lat, lon: P.nwu.lon, link: true },
-      P.hospital && { kind: "place", label: "Mediclinic", dist: d(P.hospital), lat: P.hospital.lat, lon: P.hospital.lon, link: true },
-      P.mall && { kind: "place", label: short ? "Mall" : "Mooirivier Mall", dist: d(P.mall), lat: P.mall.lat, lon: P.mall.lon, link: true },
+      P.nwu && { kind: "place", icon: "uni", label: short ? "NWU" : "North-West University", dist: d(P.nwu), lat: P.nwu.lat, lon: P.nwu.lon, link: true },
+      P.hospital && { kind: "place", icon: "hospital", label: "Mediclinic", dist: d(P.hospital), lat: P.hospital.lat, lon: P.hospital.lon, link: true },
+      P.mall && { kind: "place", icon: "mall", label: short ? "Mall" : "Mooirivier Mall", dist: d(P.mall), lat: P.mall.lat, lon: P.mall.lon, link: true },
+      P.golf && { kind: "place", icon: "golf", label: short ? "Golf" : "Golf course", dist: d(P.golf), lat: P.golf.lat, lon: P.golf.lon, link: true },
     ].filter(Boolean);
-    return [{ kind: "home", label: "Heiland", dist: "25 homes", lat: at.lat, lon: at.lon }].concat(marks);
+    return [{ kind: "home", label: "De Leer", dist: "190 units", lat: at.lat, lon: at.lon }].concat(marks);
   }
 
 
@@ -262,7 +269,8 @@ window.Story = (function () {
       const a = document.createElement(p.href ? "a" : "span");
       a.className = "pin" + (p.home ? " main" : "") + (p.kind === "place" ? " place" : "");
       if (p.href) a.href = p.href;
-      a.innerHTML = `<b>${p.label}</b>${p.dist ? `<span class="n">${p.dist}</span>` : ""}`;
+      a.className += p.icon ? " has-ic" : "";
+      a.innerHTML = `${p.icon && ICONS[p.icon] ? `<i class="pin-ic pin-ic-${p.icon}">${ICONS[p.icon]}</i>` : ""}<b>${p.label}</b>${p.dist ? `<span class="n">${p.dist}</span>` : ""}`;
       if (p.href) a.setAttribute("aria-label", p.kind === "suburb" ? `${p.label}: ${p.dist}` : `${p.label}, ${p.dist}`);
       a.tabIndex = -1;
       layer.appendChild(a);
