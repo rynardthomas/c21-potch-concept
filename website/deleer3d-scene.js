@@ -85,6 +85,30 @@ window.Scene = (function () {
     return t;
   }
 
+  // A small sky scene (warm horizon, pale zenith, darker ground, a bright sun patch) turned into an environment map
+  function skyEnvironment(renderer) {
+    const sky = new THREE.Scene();
+    const geo = new THREE.SphereGeometry(50, 32, 16);
+    const col = [];
+    const pos = geo.attributes.position;
+    const zen = new THREE.Color(0xb9c6d2), hor = new THREE.Color(0xf1e2c8), gnd = new THREE.Color(0x3a3631), c = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i) / 50;
+      if (y >= 0) c.copy(hor).lerp(zen, Math.pow(y, 0.6)); else c.copy(hor).lerp(gnd, Math.min(1, -y * 3));
+      col.push(c.r, c.g, c.b);
+    }
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    sky.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+    const sunPatch = new THREE.Mesh(new THREE.CircleGeometry(7, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff1d6).multiplyScalar(6) }));
+    sunPatch.position.set(10, 17, -12).normalize().multiplyScalar(45);
+    sunPatch.lookAt(0, 0, 0);
+    sky.add(sunPatch);
+    const pm = new THREE.PMREMGenerator(renderer);
+    const tex = pm.fromScene(sky, 0.02).texture;
+    pm.dispose();
+    return tex;
+  }
+
   /* =================================================================== */
   function create(canvas, opts) {
     if (!D) throw new Error("deleer3d-data.js is missing");
@@ -110,10 +134,12 @@ window.Scene = (function () {
     };
 
     /* ---------- Lights: a warm morning sun from the north-east, a cool sky ---------- */
-    const hemi = new THREE.HemisphereLight(0xe2dccd, 0x2a2a2e, 1.6);
+    // A soft sky all round (image-based light): what makes plaster, glass and metal read as real materials
+    scene.environment = skyEnvironment(renderer);
+    const hemi = new THREE.HemisphereLight(0xe2dccd, 0x2a2a2e, 0.75);
     const sun = new THREE.DirectionalLight(0xffe2b8, 3.6);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
+    sun.shadow.mapSize.set(mobile ? 2048 : 4096, mobile ? 2048 : 4096);
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.04;
     const rim = new THREE.DirectionalLight(0x9fb3c8, 0.7);
@@ -146,16 +172,64 @@ window.Scene = (function () {
       float tR = smoothstep(aWin.x, aWin.y, uRise);
       transformed.y -= aDrop * (1.0 - tR);`;
     function shaderMat(mt, chunk, key) {
-      mt.onBeforeCompile = (s) => {
+      const before = mt.onBeforeCompile, beforeKey = mt.customProgramCacheKey();
+      mt.onBeforeCompile = (s, r) => {
+        before.call(mt, s, r);
         s.uniforms.uAssemble = U.assemble;
         s.uniforms.uTime = U.time;
         s.uniforms.uRise = U.rise;
         s.vertexShader = "attribute vec3 aLift;\nattribute vec2 aWin;\nattribute float aPhase;\nattribute float aDrop;\nuniform float uAssemble;\nuniform float uTime;\nuniform float uRise;\n" +
           s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>" + chunk);
       };
-      mt.customProgramCacheKey = () => key;
+      mt.customProgramCacheKey = () => key + "|" + beforeKey;
       return mt;
     }
+    /* ---------- Surface detail: brick courses, paving joints, tile grout and a little noise ----------
+       Drawn in the shader from each piece's own coordinates (the model has no texture maps), and faded out where
+       the pattern would be finer than a pixel, so it never shimmers. */
+    const DETAIL_GLSL = `
+      varying vec3 vDP; varying vec3 vDN;
+      float dHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float dNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(dHash(i), dHash(i + vec2(1, 0)), f.x), mix(dHash(i + vec2(0, 1)), dHash(i + vec2(1, 1)), f.x), f.y); }
+      vec2 dFace(out float top) { vec3 n = abs(normalize(vDN)); top = step(0.7, n.y);
+        return top > 0.5 ? vDP.xz : (n.x > n.z ? vec2(vDP.z, vDP.y) : vec2(vDP.x, vDP.y)); }
+      // joints of a running-bond grid: returns 1 on a joint, faded by distance
+      float dJoint(vec2 uv, vec2 size, float joint, float bond, out vec2 cell) {
+        float row = floor(uv.y / size.y); uv.x += mod(row, 2.0) * size.x * bond;
+        cell = vec2(floor(uv.x / size.x), row);
+        vec2 f = fract(uv / size) * size; vec2 w = fwidth(uv) * 1.2;
+        float j = 1.0 - smoothstep(joint, joint + w.x, f.x) * smoothstep(joint, joint + w.y, f.y);
+        float fade = clamp(max(w.x / size.y, w.y / size.y) * 6.0 - 0.5, 0.0, 1.0);
+        return mix(j, joint / size.y, fade);
+      }`;
+    const DETAIL = {
+      brick: `{ float top; vec2 uv = dFace(top); vec2 cell; float j = dJoint(uv, vec2(0.232, 0.083), 0.011, 0.5, cell);
+        vec3 b = diffuseColor.rgb * (0.82 + 0.32 * dHash(cell)) * (0.94 + 0.12 * dNoise(uv * 40.0));
+        diffuseColor.rgb = mix(b, vec3(0.42, 0.40, 0.37), j * (1.0 - top)); }`,
+      plaster: `{ float top; vec2 uv = dFace(top); diffuseColor.rgb *= 0.965 + 0.05 * dNoise(uv * 3.0) + 0.02 * dNoise(uv * 23.0); }`,
+      pavers: `{ float top; vec2 uv = dFace(top); vec2 cell; float j = dJoint(uv, vec2(0.2, 0.1), 0.006, 0.5, cell);
+        vec3 b = diffuseColor.rgb * (0.88 + 0.2 * dHash(cell)) * (0.95 + 0.08 * dNoise(uv * 9.0));
+        diffuseColor.rgb = mix(b, diffuseColor.rgb * 0.62, j * top); }`,
+      tiles: `{ float top; vec2 uv = dFace(top); vec2 cell; float j = dJoint(uv, vec2(0.6, 0.6), 0.004, 0.0, cell);
+        diffuseColor.rgb = mix(diffuseColor.rgb * (0.97 + 0.05 * dHash(cell)), diffuseColor.rgb * 0.8, j * top); }`,
+      asphalt: `{ float top; vec2 uv = dFace(top); diffuseColor.rgb *= 0.88 + 0.16 * dNoise(uv * 6.0) + 0.1 * dNoise(uv * 55.0); }`,
+      lawn: `{ float top; vec2 uv = dFace(top); diffuseColor.rgb *= 0.78 + 0.3 * dNoise(uv * 1.3) + 0.14 * dNoise(uv * 17.0); }`,
+      concrete: `{ float top; vec2 uv = dFace(top); diffuseColor.rgb *= 0.92 + 0.1 * dNoise(uv * 4.0) + 0.06 * dNoise(uv * 37.0); }`,
+    };
+    const DETAIL_OF = { face_brick: "brick", plaster_paint: "plaster", plaster_white: "plaster", pavers: "pavers", pavers_dark: "pavers",
+      porcelain_430: "tiles", bath_tiles: "tiles", asphalt: "asphalt", lawn: "lawn", concrete: "concrete" };
+    function detailed(mt, kind) {
+      const code = DETAIL[kind];
+      if (!code) return mt;
+      mt.onBeforeCompile = (s) => {
+        s.vertexShader = "varying vec3 vDP; varying vec3 vDN;\n" + s.vertexShader.replace("void main() {", "void main() {\n  vDP = position; vDN = normal;");
+        s.fragmentShader = DETAIL_GLSL + "\n" + s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n" + code);
+      };
+      mt.customProgramCacheKey = () => "detail-" + kind;
+      return mt;
+    }
+
     const flying = (mt) => shaderMat(mt, FLY, "fly");
     const rising = (mt) => shaderMat(mt, RISE, "rise");
     const depthFly = flying(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }));
@@ -170,7 +244,7 @@ window.Scene = (function () {
         return wrap(m);
       }
       const p = PALETTE[name] || [0x9a9a96, 0.9];
-      const m = new THREE.MeshStandardMaterial({ color: p[0], roughness: p[1], metalness: p[2] || 0, side: side || THREE.FrontSide });
+      const m = detailed(new THREE.MeshStandardMaterial({ color: p[0], roughness: p[1], metalness: p[2] || 0, side: side || THREE.FrontSide }), DETAIL_OF[name]);
       // The concrete roof slab's edge sits in exactly the same plane as the plastered wall below it, so the two used to
       // flicker against each other (the shimmering band under the roof). Push the bare concrete back so the paint wins.
       if (name === "concrete") { m.polygonOffset = true; m.polygonOffsetFactor = 3; m.polygonOffsetUnits = 12; }
@@ -200,15 +274,37 @@ window.Scene = (function () {
       }
       return { a, b, lift: st.lift, phase: (i * 2.399) % 6.283 };
     });
+    // Walls rise course by course. A wall face is two long triangles; if they belonged to different courses (or bobbed
+    // with different phases while floating) a thin crack opened along the diagonal: the streaks across the plaster and
+    // the face brick. Now a wall triangle's course comes from its lowest corner, which both halves of a face share, and
+    // all wall pieces float together.
+    const isWall = (i) => D.stages[parts[i][0]] === "walls";
+    const maxCourse = Math.max(0, ...parts.filter((p, i) => isWall(i)).map((p) => p[4]));
+    let wallY0 = Infinity, wallY1 = -Infinity;
+    houseGroups.forEach((g) => {
+      const pos = g.geo.attributes.position;
+      for (let v = 0; v < pos.count; v++) if (isWall(g.part[v])) { wallY0 = Math.min(wallY0, pos.getY(v)); wallY1 = Math.max(wallY1, pos.getY(v)); }
+    });
+    const courseH = (wallY1 - wallY0) / (maxCourse + 1 || 1);
     houseGroups.forEach((g) => {
       const n = g.geo.attributes.position.count;
+      const pos = g.geo.attributes.position;
       const L = new Float32Array(n * 3), W = new Float32Array(n * 2), Ph = new Float32Array(n);
-      for (let v = 0; v < n; v++) {
-        const w = partWin[g.part[v]];
-        L[v * 3 + 1] = w.lift;
-        W[v * 2] = w.a;
-        W[v * 2 + 1] = w.b;
-        Ph[v] = w.phase;
+      for (let t = 0; t < n; t += 3) {
+        const pi = g.part[t];
+        let w = partWin[pi];
+        if (isWall(pi)) {
+          const minY = Math.min(pos.getY(t), pos.getY(t + 1), pos.getY(t + 2));
+          const course = Math.min(maxCourse, Math.max(0, Math.floor((minY - wallY0) / courseH + 0.001)));
+          const a = 0.08 + course * 0.06;
+          w = { a, b: a + 0.1, lift: STAGE.walls.lift, phase: 1.3 };
+        }
+        for (let v = t; v < t + 3 && v < n; v++) {
+          L[v * 3 + 1] = w.lift;
+          W[v * 2] = w.a;
+          W[v * 2 + 1] = w.b;
+          Ph[v] = w.phase;
+        }
       }
       g.geo.setAttribute("aLift", new THREE.BufferAttribute(L, 3));
       g.geo.setAttribute("aWin", new THREE.BufferAttribute(W, 2));
