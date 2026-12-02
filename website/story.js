@@ -18,6 +18,21 @@ window.Story = (function () {
 
   let scene = null;
   let stageActive = true;
+  // The rendered frames hand over to the live scene at the drone view: the frames fade out between these timeline
+  // times while the live scene, already at the same camera, starts drawing underneath.
+  let seq = null;
+  let liveScene = true;
+  let storyTime = () => 0;
+  const SEQ_OUT = [7.45, 7.85];
+
+  function handover(u) {
+    if (!seq) return;
+    seq.draw(u);
+    const fade = Math.min(1, Math.max(0, (u - SEQ_OUT[0]) / (SEQ_OUT[1] - SEQ_OUT[0])));
+    liveScene = !seq.ready || u >= SEQ_OUT[0] - 0.05;
+    $("#seq").style.opacity = seq.ready ? String(1 - fade) : "0";
+    $("#scene").style.opacity = liveScene ? "1" : "0";
+  }
   // De Leer Student Hub: Oudebrug Street, Van der Hoff Park Ext 80 (OpenStreetMap; approximate, about 100 m)
   const DELEER_AT = (window.C21Listings && C21Listings.PLACES.deLeer) || { lat: -26.6834, lon: 27.1002 };
 
@@ -60,6 +75,10 @@ window.Story = (function () {
       finishIntro();
       return;
     }
+
+    // Chapters 1-3 as rendered frames (scroll-seq.js); the live scene draws the map
+    seq = window.Seq && window.DELEER_SEQ ? Seq.create($("#seq"), window.DELEER_SEQ) : null;
+    if (!seq) root.classList.add("no-seq");
 
     const lenis = smoothScroll();
     playIntro(lenis);
@@ -202,8 +221,12 @@ window.Story = (function () {
         .fromTo(".ch-map", { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out" }, 9.4)
         .to({}, { duration: 0.4 }, 10.5); // a short hold on the finished map, then straight on down the page
 
+      storyTime = () => tl.time();
+      handover(tl.time());
+
       // Text that follows the 3D: build steps and the homes-left count
       tl.eventCallback("onUpdate", () => {
+        handover(tl.time());
         if (!scene) return;
         const a = s.assemble;
         const step = a < 0.4 ? 0 : a < 0.58 ? 1 : a < 0.76 ? 2 : 3;
@@ -222,12 +245,14 @@ window.Story = (function () {
       return () => { lastStep = -1; lastLeft = -1; };
     });
 
-    // Draw the scene every frame while the stage is on screen
+    if (seq) seq.onReady(() => handover(storyTime()));
+
+    // Draw the scene every frame while the stage is on screen (not while the rendered frames cover it)
     if (scene) {
       gsap.ticker.add((time, deltaMs) => {
         if (!stageActive) return;
         scene.update(Math.min(deltaMs, 50) / 1000);
-        if (scene.render(deltaMs)) placeLabels();
+        if (liveScene && scene.render(deltaMs)) placeLabels();
       });
     }
   }
