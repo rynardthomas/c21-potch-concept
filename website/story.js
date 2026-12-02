@@ -77,7 +77,9 @@ window.Story = (function () {
     }
 
     // Chapters 1-3 as rendered frames (scroll-seq.js); the live scene draws the map
-    seq = window.Seq && window.DELEER_SEQ ? Seq.create($("#seq"), window.DELEER_SEQ) : null;
+    // On trial: only with ?seq in the address. Everyone else gets the live scene, drawn at the screen's own resolution.
+    const trySeq = new URLSearchParams(location.search).has("seq");
+    seq = trySeq && window.Seq && window.DELEER_SEQ ? Seq.create($("#seq"), window.DELEER_SEQ) : null;
     if (!seq) root.classList.add("no-seq");
 
     const lenis = smoothScroll();
