@@ -70,6 +70,32 @@ window.Scene = (function () {
     });
   }
 
+  // Cut a mesh down to the strip xa..xb (whole triangles outside go, triangles across the line are clipped)
+  function clipX(geo, xa, xb) {
+    const p = geo.attributes.position.array, out = [];
+    const cut = (poly, d) => {
+      const res = [];
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i], b = poly[(i + 1) % poly.length], da = d(a), db = d(b);
+        if (da >= 0) res.push(a);
+        if ((da >= 0) !== (db >= 0)) {
+          const t = da / (da - db);
+          res.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]);
+        }
+      }
+      return res;
+    };
+    for (let i = 0; i < p.length; i += 9) {
+      let poly = [[p[i], p[i + 1], p[i + 2]], [p[i + 3], p[i + 4], p[i + 5]], [p[i + 6], p[i + 7], p[i + 8]]];
+      poly = cut(cut(poly, (v) => v[0] - xa), (v) => xb - v[0]);
+      for (let k = 1; k + 1 < poly.length; k++) out.push(...poly[0], ...poly[k], ...poly[k + 1]);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(out, 3));
+    g.computeVertexNormals();
+    return g;
+  }
+
   function glowTexture() {
     const c = document.createElement("canvas");
     c.width = c.height = 128;
@@ -373,7 +399,11 @@ window.Scene = (function () {
     // slightly towards the camera in the depth test so they never fight over the same pixels while scrolling.
     // Order follows the real heights in the model: pavers (-40 mm), asphalt (-35), parking lines (-30), lawn (0), kerbs (+30).
     const GROUND_LAYER = { pavers: 1, pavers_dark: 1, asphalt: 3, road_paint: 4, lawn: 5, concrete: 5, kerb: 6 };
+    // Oudebrug Street was modelled 600 m long (x -330..270) for a 120 m estate (x -47..71): from the drone and on the
+    // map it read as a huge road. Keep the street, its kerbs, verge and markings to the estate plus about 30 m a side.
+    const STREET = /asphalt|kerb|lawn|road_paint/, STREET_X = [-78, 102];
     decode(D.blocks.site).forEach((g) => {
+      if (STREET.test(g.mat)) g.geo = clipX(g.geo, STREET_X[0], STREET_X[1]);
       const mt = material(g.mat, null);
       const layer = GROUND_LAYER[g.mat];
       if (layer) { mt.polygonOffset = true; mt.polygonOffsetFactor = -layer; mt.polygonOffsetUnits = -layer * 4; }
@@ -586,7 +616,11 @@ window.Scene = (function () {
       sun.target.position.copy(focus);
       sun.position.copy(focus).addScaledVector(SUN_DIR, spread * 2.2);   // a morning sun from the north-east
       rim.position.copy(focus).add(new THREE.Vector3(-14, 8, 16));
-      sun.castShadow = state.terrain < 0.6;
+      // Out at the map the estate is a few pixels: stop redrawing the shadow map. (Switching castShadow off instead
+      // rebuilt every material's shader mid-zoom, a visible stall.)
+      const shadowsLive = state.terrain < 0.6;
+      if (shadowsLive && !renderer.shadowMap.autoUpdate) sun.shadow.needsUpdate = true;
+      renderer.shadowMap.autoUpdate = shadowsLive;
     }
 
     function update(dt) {
@@ -624,6 +658,10 @@ window.Scene = (function () {
     }
 
     resize();
+    update(0);
+    // Compile every shader now, the map's included, so nothing stalls the first time it comes into view mid-scroll
+    hood.visible = site.visible = true;
+    renderer.compile(scene, camera);
     update(0);
     return {
       state, update, render, resize, pinScreens,

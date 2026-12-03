@@ -194,9 +194,22 @@ window.Story = (function () {
         .fromTo(".ch-rise", { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out" }, 5.3)
         .to(".ch-rise", { autoAlpha: 0, y: -40, duration: 0.4, ease: "power2.in" }, 7.5);
 
-      // Chapter 4: the map
-      tl.to(s.cam, { x: keys.map.x, y: keys.map.y, z: keys.map.z, duration: 2.5, ease: "expo.in" }, 7.6)
-        .to(s.cam, { tx: keys.map.tx, ty: keys.map.ty, tz: keys.map.tz, duration: 2.5, ease: "power3.in" }, 7.6)
+      // Chapter 4: the map. One zoom from the drone (about 200 m out) to the whole town (about 8 km): the distance
+      // grows by the same factor for every bit of scroll, so it never crawls and then lurches, and the look-at point
+      // and tilt move in step with it, so De Leer glides to its place on the map instead of swinging off to a corner.
+      const zoom = { k: 0 };
+      const zoomCam = (k) => {
+        const a = keys.drone, b = keys.map;
+        const oa = [a.x - a.tx, a.y - a.ty, a.z - a.tz], ob = [b.x - b.tx, b.y - b.ty, b.z - b.tz];
+        const da = Math.hypot(...oa), db = Math.hypot(...ob);
+        const d = da * Math.pow(db / da, k);
+        const w = (d - da) / (db - da);                         // how far the view has grown: 0 at the drone, 1 at the map
+        const dir = oa.map((v, i) => v / da + (ob[i] / db - v / da) * k);
+        const n = Math.hypot(...dir);
+        const t = [a.tx + (b.tx - a.tx) * w, a.ty + (b.ty - a.ty) * w, a.tz + (b.tz - a.tz) * w];
+        Object.assign(s.cam, { tx: t[0], ty: t[1], tz: t[2], x: t[0] + (dir[0] / n) * d, y: t[1] + (dir[1] / n) * d, z: t[2] + (dir[2] / n) * d });
+      };
+      tl.to(zoom, { k: 1, duration: 2.5, ease: "sine.inOut", onUpdate: () => zoomCam(zoom.k) }, 7.6)
         .to(s, { terrain: 1, duration: 1.4, ease: "power1.in" }, 8.4)
         .to(s, { pins: 1, duration: 1.2 }, 9.3)
         .fromTo(".ch-map", { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out" }, 9.4)
